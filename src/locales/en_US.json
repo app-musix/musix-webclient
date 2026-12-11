@@ -437,6 +437,7 @@
     "DeletePlaylist": "Are you sure you want to permanently delete this playlist?"
   },
   "Nav": {
+    "AppSettings": "Android app settings",
     "ResetClient": "Reset client"
   },
   "NavTitles": {
@@ -604,6 +605,7 @@
   },
   "Settings": {
     "About": {
+      "AndroidApp": "Android app v{version}",
       "Origin": "Baseado no Swing Music (github.com/swingmx/swingmusic), AGPL-3.0, com modificações.",
       "Title": "About"
     },
