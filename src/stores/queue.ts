@@ -26,6 +26,8 @@ export default defineStore('Queue', {
         /** Whether track has been triggered manually */
         manual: true,
         direction: <'up' | 'down'>('up'),
+        /** Posição (s) salva ao fechar o app; o próximo play retoma dali. */
+        resumeAt: 0,
     }),
     actions: {
         setPlaying(val: boolean) {
@@ -61,7 +63,13 @@ export default defineStore('Queue', {
         },
         playPause() {
             if (audioSource.playingSource.src === '') {
+                const resume = this.resumeAt
+                this.resumeAt = 0
                 this.play(this.currentindex)
+                // Retoma de onde parou quando o app foi fechado (a fila e a faixa já são salvas).
+                if (resume > 3) {
+                    audioSource.playingSource.addEventListener('playing', () => this.seek(resume), { once: true })
+                }
                 return
             }
 
@@ -260,7 +268,7 @@ export default defineStore('Queue', {
     persist: {
         afterRestore: context => {
             let store = context.store
-            store.duration.current = 0
+            store.resumeAt = store.duration.current
             store.playing = false
         },
     },
