@@ -22,6 +22,18 @@
             <div v-if="message" class="message" :class="{ error: isError }">{{ message }}</div>
             <div v-if="result" class="message">{{ result }}</div>
         </form>
+        <div v-if="canUpdate" class="updates">
+            <div class="label">{{ $t('Settings.AndroidApp.UpdateTitle') }}</div>
+            <div class="message">{{ updateText }}</div>
+            <div class="actions">
+                <button type="button" :disabled="updateBusy" @click="checkUpdate">
+                    {{ $t('Settings.AndroidApp.UpdateCheck') }}
+                </button>
+                <button v-if="canInstall" type="button" :disabled="updateBusy" @click="installUpdate">
+                    {{ $t('Settings.AndroidApp.UpdateInstall', { version: update.version }) }}
+                </button>
+            </div>
+        </div>
         <ToggleSetting
             :title="$t('Settings.AndroidApp.AutoConnect')"
             :desc="$t('Settings.AndroidApp.AutoConnectDesc')"
@@ -32,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import Input from '@/components/shared/Input.vue'
@@ -49,6 +61,54 @@ const isError = ref(false)
 const result = ref('')
 const testing = ref(false)
 let poll: ReturnType<typeof setInterval> | undefined
+let updatePoll: ReturnType<typeof setInterval> | undefined
+
+const canUpdate = !!androidAppBridge()?.getUpdateState
+const update = ref<{ state: string; version?: string; current?: string; progress?: number; message?: string }>({
+    state: 'idle',
+})
+const updateBusy = computed(() => ['checking', 'downloading'].includes(update.value.state))
+const canInstall = computed(() =>
+    ['available', 'needs_permission', 'ready', 'error'].includes(update.value.state) && !!update.value.version
+)
+const updateText = computed(() => {
+    const u = update.value
+    const keys: Record<string, string> = {
+        checking: t('Settings.AndroidApp.UpdateChecking'),
+        latest: t('Settings.AndroidApp.UpdateLatest', { version: u.current }),
+        available: t('Settings.AndroidApp.UpdateAvailable', { version: u.version }),
+        downloading: t('Settings.AndroidApp.UpdateDownloading', { version: u.version, progress: u.progress ?? 0 }),
+        ready: t('Settings.AndroidApp.UpdateReady'),
+        needs_permission: t('Settings.AndroidApp.UpdateNeedsPermission'),
+        error: t('Settings.AndroidApp.UpdateError', { message: u.message }),
+    }
+    return keys[u.state] ?? ''
+})
+
+function readUpdate() {
+    const raw = androidAppBridge()?.getUpdateState?.()
+    if (raw) update.value = JSON.parse(raw)
+}
+
+function watchUpdate() {
+    clearInterval(updatePoll)
+    updatePoll = setInterval(() => {
+        readUpdate()
+        if (!updateBusy.value) clearInterval(updatePoll)
+    }, 500)
+}
+
+function checkUpdate() {
+    androidAppBridge()?.checkUpdate?.()
+    update.value = { state: 'checking' }
+    watchUpdate()
+}
+
+function installUpdate() {
+    androidAppBridge()?.installUpdate?.()
+    readUpdate()
+    watchUpdate()
+}
 
 onMounted(() => {
     const bridge = androidAppBridge()
@@ -57,9 +117,13 @@ onMounted(() => {
     local.value = saved.localUrl
     vpn.value = saved.vpnUrl
     autoConnect.value = saved.autoConnect
+    if (canUpdate) checkUpdate()
 })
 
-onBeforeUnmount(() => clearInterval(poll))
+onBeforeUnmount(() => {
+    clearInterval(poll)
+    clearInterval(updatePoll)
+})
 
 const errors: Record<string, string> = {
     local_required: 'Settings.AndroidApp.RequiredHome',
@@ -116,6 +180,25 @@ function test() {
     display: grid;
     gap: 1.5rem;
     padding: 1rem 0;
+
+    .updates {
+        display: grid;
+        gap: $small;
+
+        .label {
+            font-weight: 600;
+        }
+
+        .message {
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .actions {
+            display: flex;
+            gap: $small;
+        }
+    }
 
     .fields {
         display: grid;

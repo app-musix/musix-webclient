@@ -11,6 +11,10 @@ export interface AndroidAppBridge {
     saveSettings(json: string): string
     startTest(): void
     getTestResult(): string
+    /** So nas versoes 0.3.0 ou mais novas do app. */
+    checkUpdate?(): void
+    installUpdate?(): void
+    getUpdateState?(): string
 }
 
 /** A ponte so existe nas versoes do app que ja a trazem (0.2.0 ou mais nova). */
