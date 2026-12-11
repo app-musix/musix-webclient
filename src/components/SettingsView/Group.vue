@@ -96,6 +96,7 @@
                 />
                 <Profile v-if="setting.type === SettingType.profile" />
                 <Accounts v-if="setting.type === SettingType.accounts" />
+                <AndroidApp v-if="setting.type === SettingType.android_app" />
                 <About v-if="setting.type === SettingType.about" />
                 <DropDown
                     v-if="setting.type === SettingType.streaming_quality"
@@ -132,6 +133,7 @@ import Switch from './Components/Switch.vue'
 
 import Profile from '../modals/settings/Profile.vue'
 import Accounts from '../modals/settings/custom/Accounts.vue'
+import AndroidApp from '../modals/settings/custom/AndroidApp.vue'
 import DropDown from '../shared/DropDown.vue'
 import About from './About.vue'
 import BackupRestore from './Components/BackupRestore.vue'

@@ -437,7 +437,6 @@
     "DeletePlaylist": "Are you sure you want to permanently delete this playlist?"
   },
   "Nav": {
-    "AppSettings": "Android app settings",
     "ResetClient": "Reset client"
   },
   "NavTitles": {
@@ -604,6 +603,26 @@
     "SelectThisFolder": "Add this folder"
   },
   "Settings": {
+    "AndroidApp": {
+      "AutoConnect": "Switch VPN and Bluetooth automatically",
+      "AutoConnectDesc": "When the home address stops answering, MUSIX turns on Tailscale and, with no Wi-Fi, Bluetooth. It only works with MUSIX open or playing, needs Tailscale installed and signed in, only turns off a VPN that MUSIX turned on, and never turns Bluetooth off.",
+      "Connections": "Connections",
+      "Down": "not reachable",
+      "HomeAddress": "Home address",
+      "InvalidHome": "Invalid home address",
+      "InvalidVpn": "Invalid VPN address",
+      "NotSet": "not set",
+      "Ok": "reachable",
+      "Placeholder": "http://address:port",
+      "RequiredHome": "Enter the home address",
+      "Save": "Save",
+      "Saved": "Saved",
+      "Testing": "Testing...",
+      "Test": "Test now",
+      "Title": "Android app",
+      "TitleDesc": "Addresses and connection of this device. They are stored only on it.",
+      "VpnAddress": "VPN address (Tailscale)"
+    },
     "About": {
       "AndroidApp": "Android app v{version}",
       "Origin": "Baseado no Swing Music (github.com/swingmx/swingmusic), AGPL-3.0, com modificações.",

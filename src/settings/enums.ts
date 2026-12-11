@@ -18,4 +18,5 @@ export enum SettingType {
   secretinput,
   dropdown,
   lyrics_missing,
+  android_app,
 }
