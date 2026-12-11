@@ -1,12 +1,16 @@
 <template>
     <div class="aboutmusix">
         <div class="version">MUSIX v{{ settings.version }}</div>
+        <div v-if="androidAppVersion" class="appversion">
+            {{ $t('Settings.About.AndroidApp', { version: androidAppVersion }) }}
+        </div>
         <span>{{ $t('Settings.About.Origin') }}</span>
     </div>
 </template>
 
 <script setup lang="ts">
 import useSettings from '@/stores/settings'
+import { androidAppVersion } from '@/utils/androidApp'
 
 const settings = useSettings()
 </script>
