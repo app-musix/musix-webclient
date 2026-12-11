@@ -630,11 +630,14 @@
       "Testing": "Testing...",
       "Test": "Test now",
       "Title": "Android app",
+      "TitleIos": "iPhone app",
+      "IosVpn": "On iPhone, MUSIX cannot turn the VPN on. In the Tailscale app, turn on VPN On Demand (off on your home Wi-Fi, on elsewhere): MUSIX tests both addresses and uses the one that answers.",
       "TitleDesc": "Addresses and connection of this device. They are stored only on it.",
       "VpnAddress": "VPN address (Tailscale)"
     },
     "About": {
       "AndroidApp": "Android app v{version}",
+      "IosApp": "iPhone app v{version}",
       "Origin": "Baseado no Swing Music (github.com/swingmx/swingmusic), AGPL-3.0, com modificações.",
       "Title": "About"
     },

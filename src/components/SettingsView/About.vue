@@ -1,8 +1,8 @@
 <template>
     <div class="aboutmusix">
         <div class="version">MUSIX v{{ settings.version }}</div>
-        <div v-if="androidAppVersion" class="appversion">
-            {{ $t('Settings.About.AndroidApp', { version: androidAppVersion }) }}
+        <div v-if="shellVersion" class="appversion">
+            {{ $t(shellPlatform === 'ios' ? 'Settings.About.IosApp' : 'Settings.About.AndroidApp', { version: shellVersion }) }}
         </div>
         <span>{{ $t('Settings.About.Origin') }}</span>
     </div>
@@ -10,7 +10,7 @@
 
 <script setup lang="ts">
 import useSettings from '@/stores/settings'
-import { androidAppVersion } from '@/utils/androidApp'
+import { shellPlatform, shellVersion } from '@/utils/appShell'
 
 const settings = useSettings()
 </script>
