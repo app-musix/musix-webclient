@@ -27,9 +27,6 @@ const UIStore = useInterface()
 
 <style lang="scss">
 .main-topbar {
-    // Same outer padding & icon button box as SidePanel (--sidepanel-padding / --sidepanel-item-height / --sidepanel-item-padding)
-    --topbar-side-reserve: calc(var(--sidepanel-item-height) + var(--sidepanel-padding));
-
     position: relative;
     flex-shrink: 0;
     display: flex;
@@ -45,16 +42,20 @@ const UIStore = useInterface()
         flex-shrink: 0;
     }
 
-    &.has-car-mode .main-topbar-search {
-        // 99% when each side fits the car icon; shrinks symmetrically on narrower widths to stay perfectly centered
-        width: min(99%, calc(100% - (2 * var(--topbar-side-reserve))));
+    // In native mobile apps (Android/iOS), the search bar fills the space alongside the car icon
+    // with identical 8px gap on the left margin and between the search bar and the car icon.
+    &.has-car-mode {
+        justify-content: flex-start;
+        gap: var(--sidepanel-padding);
+
+        .main-topbar-search {
+            flex: 1 1 auto;
+            width: auto;
+        }
     }
 
     .car-mode-trigger {
-        position: absolute;
-        right: var(--sidepanel-padding);
-        top: calc(var(--sidepanel-padding) + (var(--sidepanel-item-height) / 2));
-        transform: translateY(-50%);
+        flex-shrink: 0;
         box-sizing: border-box;
         display: flex;
         align-items: center;
