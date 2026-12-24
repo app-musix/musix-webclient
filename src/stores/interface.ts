@@ -8,6 +8,7 @@ export default defineStore('interfaceStore', {
         mousover: <Ref | null>null,
         hideUI: false,
         onboardingStep: 0,
+        carMode: false,
     }),
     actions: {
         focusCurrentInSidebar(timeout = 500) {
@@ -27,6 +28,12 @@ export default defineStore('interfaceStore', {
         },
         setOnboardingStep(step: number) {
             this.onboardingStep = step
+        },
+        setCarMode(val: boolean) {
+            this.carMode = val
+        },
+        toggleCarMode() {
+            this.carMode = !this.carMode
         },
     },
 })

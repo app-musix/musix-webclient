@@ -19,6 +19,7 @@
         <!-- the top bar is only the phone's: above 600px the search, the user and Settings are in the SidePanel -->
         <NavBar v-if="!settings.is_panel_layout" />
         <div id="acontent" v-element-size="updateContentElemSize">
+            <MainTopBar v-if="settings.is_panel_layout" />
             <div id="contentresizer" ref="appcontent"></div>
             <div class="page-host">
                 <BalancerProvider>
@@ -30,6 +31,7 @@
             </div>
         </div>
         <BottomBar />
+        <CarModeOverlay v-if="supportsCarMode && UIStore.carMode" />
         <!-- <BubbleManager /> -->
     </section>
     <div v-else id="noui">
@@ -62,6 +64,7 @@ import useAutoHideScrollbars from '@/composables/useAutoHideScrollbars'
 
 // @utils
 import handleShortcuts from '@/helpers/useKeyboard'
+import { supportsCarMode } from '@/utils/appShell'
 
 // @small-components
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
@@ -73,7 +76,9 @@ import Notification from '@/components/Notification.vue'
 
 // @app-grid-components
 import BottomBar from '@/components/BottomBar/BottomBar.vue'
+import CarModeOverlay from '@/components/CarMode/CarModeOverlay.vue'
 import LeftSidebar from '@/components/LeftSidebar/index.vue'
+import MainTopBar from '@/components/nav/MainTopBar.vue'
 import NavBar from '@/components/nav/NavBar.vue'
 
 import { getAllSettings } from '@/requests/settings'
@@ -120,10 +125,11 @@ router.afterEach(() => {
 })
 
 onStartTyping(() => {
-    // the search is in the SidePanel: a collapsed panel has no room for the field, so typing opens it
-    if (settings.is_panel_layout && settings.side_panel_collapsed) settings.toggleSidePanel()
+    // No typing or search focus while Car Mode is active
+    if (UIStore.carMode) return
 
-    const elem = document.getElementById('globalsearch') as HTMLInputElement
+    const elem = document.getElementById('globalsearch') as HTMLInputElement | null
+    if (!elem) return
     elem.focus()
     elem.value = ''
 })

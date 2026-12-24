@@ -1,6 +1,5 @@
 <template>
-    <!-- In the SidePanel (above 600px) and in the top bar of the phone. A click anywhere in the field goes to the search page;
-         in the collapsed SidePanel, where only the magnifier shows, it opens the panel and puts the cursor in the field. -->
+    <!-- In MainTopBar (above 600px) and in the top bar of the phone. A click anywhere in the field goes to the search page. -->
     <div class="gsearch-input" @click="openSearch">
         <div id="ginner" ref="inputRef" tabindex="0">
             <!-- only the magnifier: the field is the button -->
@@ -31,7 +30,7 @@
 <script setup lang="ts">
 import useSearch from '@/stores/search'
 import useSettings from '@/stores/settings'
-import { nextTick, ref } from 'vue'
+import { ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import CancelSvg from '@/assets/icons/figma/close.svg'
@@ -43,15 +42,8 @@ const settings = useSettings()
 const router = useRouter()
 const route = useRoute()
 
-// The collapsed SidePanel shows only the magnifier (the field has no room): the click opens the panel and the cursor goes
-// to the field, which is where typing starts. Anywhere else it goes to the search page, as before.
+// Any click in the field goes to the search page.
 function openSearch() {
-    if (settings.is_panel_layout && settings.side_panel_collapsed) {
-        settings.toggleSidePanel()
-        nextTick(() => document.getElementById('globalsearch')?.focus())
-        return
-    }
-
     if (route.name !== Routes.search) {
         router.push({
             name: Routes.search,
@@ -212,31 +204,33 @@ function clearInput() {
     }
 }
 
-// The search of the SidePanel of the Penpot (SearchBar): no fill and no stroke, corners of 4, padding 8, the magnifier (20) and the
-// text (paragraph-16px) 12 apart, 38 high. Closed, only the magnifier is left, in the 36 of the panel: the field loses its width
-// and the text fades with the panel (the motion of the prototype). Only above 600px; the phone keeps its own search.
+// Search inside MainTopBar (above 600px): clean panel styling following design tokens (--sidepanel-* / --color-neutral-*).
 @media only screen and (min-width: 601px) {
-    .l-sidebar .gsearch-input #ginner {
+    .main-topbar .gsearch-input {
+        grid-template-columns: 1fr;
+    }
+
+    .main-topbar .gsearch-input #ginner {
         box-sizing: border-box;
-        height: var(--sidepanel-search-height);
-        padding: var(--sidepanel-search-padding);
+        height: var(--sidepanel-item-height);
+        padding: 0 var(--sidepanel-search-padding);
         gap: var(--sidepanel-search-gap);
-        border: none;
+        border: var(--layout-panel-border);
         border-radius: var(--sidepanel-item-radius);
-        background-color: transparent;
+        background-color: var(--color-neutral-900);
         overflow: hidden;
 
         button {
             width: var(--sidepanel-icon-slot);
             height: var(--sidepanel-icon-slot);
             margin: 0;
-            color: var(--sidepanel-search-color);
+            color: var(--color-neutral-300);
 
             &:hover {
                 background-color: transparent;
             }
 
-            // the SVG of the icon is 24 with the glyph of 20 (the vector of the Penpot): natural size, the slot gets the 20
+            // the SVG of the icon is 24 with the glyph of 20: natural size, the slot gets the 20
             svg.search-glyph {
                 flex-shrink: 0;
                 width: var(--sidepanel-icon-size);
@@ -246,13 +240,12 @@ function clearInput() {
         }
 
         input {
-            @include text('paragraph-16px');
+            @include text('paragraph-14px');
             min-width: 0;
             color: var(--sidepanel-search-text-color);
-            transition: opacity var(--panel-toggle-duration) ease-in-out;
 
             &::placeholder {
-                color: var(--sidepanel-search-color);
+                color: var(--color-neutral-300);
                 opacity: 1;
             }
         }
@@ -260,17 +253,6 @@ function clearInput() {
         .clear_input {
             width: var(--sidepanel-icon-slot);
             margin-right: 0;
-        }
-    }
-
-    .l-sidebar.collapsed .gsearch-input #ginner {
-        input {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .clear_input {
-            display: none;
         }
     }
 }

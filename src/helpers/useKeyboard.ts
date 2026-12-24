@@ -1,6 +1,7 @@
 import useQueue from "@/stores/queue";
 import useModal from "@/stores/modal";
 import useContextMenu from "@/stores/context";
+import useInterface from "@/stores/interface";
 
 let key_down_fired = "";
 
@@ -111,15 +112,21 @@ export default function (queue: typeof useQueue, modal: typeof useModal) {
         break;
 
       case "f": {
-        if (!ctrlKey) return;
+        if (!ctrlKey || useInterface().carMode) return;
         e.preventDefault();
         focusPageSearchBox();
         break;
       }
 
       case "escape": {
+        const ui = useInterface();
         const m = modal();
         const c = useContextMenu();
+
+        if (ui.carMode) {
+          ui.setCarMode(false);
+          return;
+        }
 
         if (m.visible) {
           m.hideModal();
