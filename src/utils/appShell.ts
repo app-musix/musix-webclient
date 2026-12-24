@@ -10,9 +10,25 @@ export type ShellPlatform = 'android' | 'ios'
 
 const androidMatch = /MusixAndroid\/([\w.+-]+)/.exec(navigator.userAgent)
 const iosMatch = /MusixIOS\/([\w.+-]+)/.exec(navigator.userAgent)
+// Dev-only preview hook (?shell=android|ios in search or hash query); stripped completely in production builds
+const devShell = (() => {
+    if (!import.meta.env.DEV) return null
+    const fromSearch = new URLSearchParams(window.location.search).get('shell')
+    if (fromSearch) return fromSearch
+    const hashQuery = window.location.hash.split('?')[1]
+    return hashQuery ? new URLSearchParams(hashQuery).get('shell') : null
+})()
 
-export const shellPlatform: ShellPlatform | null = androidMatch ? 'android' : iosMatch ? 'ios' : null
-export const shellVersion: string | null = (androidMatch ?? iosMatch)?.[1] ?? null
+export const shellPlatform: ShellPlatform | null = androidMatch
+    ? 'android'
+    : iosMatch
+    ? 'ios'
+    : devShell === 'android' || devShell === 'ios'
+    ? devShell
+    : null
+export const shellVersion: string | null = (androidMatch ?? iosMatch)?.[1] ?? (shellPlatform ? 'dev' : null)
+/** Car Mode exists only on mobile native shells (Android and iOS), never on desktop or web. */
+export const supportsCarMode: boolean = shellPlatform === 'android' || shellPlatform === 'ios'
 
 export interface ShellSettings {
     version: string

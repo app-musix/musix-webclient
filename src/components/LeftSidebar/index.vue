@@ -1,7 +1,6 @@
 <template>
   <div class="l-sidebar no-scroll" :class="{ collapsed: settings.side_panel_collapsed }">
     <Logo collapsible />
-    <SearchInput />
     <div class="scrollable">
       <SidePanelNav />
     </div>
@@ -13,7 +12,6 @@
 import SidePanelFooter from "./SidePanelFooter.vue";
 import SidePanelNav from "./SidePanelNav.vue";
 import Logo from "@/components/Logo.vue";
-import SearchInput from "@/components/nav/SearchInput.vue";
 import useSettings from "@/stores/settings";
 
 const settings = useSettings();
@@ -34,8 +32,8 @@ const settings = useSettings();
   display: grid;
   // one column that never grows with its content (the search, the rows and the wordmark are wider than the closed panel)
   grid-template-columns: minmax(0, 1fr);
-  // the middle takes what the header, the search and the footer leave (the Penpot spreads them with space-between)
-  grid-template-rows: var(--sidepanel-header-height) auto minmax(0, 1fr) auto;
+  // the middle takes what the header and the footer leave (search moved to MainTopBar)
+  grid-template-rows: var(--sidepanel-header-height) minmax(0, 1fr) auto;
   gap: var(--sidepanel-gap);
   position: relative;
   box-sizing: border-box;

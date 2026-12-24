@@ -271,6 +271,20 @@
     "update": "update",
     "upload": "upload"
   },
+  "CarMode": {
+    "CarActive": "Car mode",
+    "Enter": "Car mode",
+    "Exit": "Exit",
+    "Favorites": "Favorites",
+    "MixPlayback": "Shuffle queue",
+    "Offline": "Offline",
+    "OneTapPlay": "Play liked tracks",
+    "Presets": "Quick presets",
+    "ReadyToPlay": "Tap a preset to play",
+    "Shuffle": "Shuffle",
+    "SwipeHint": "Swipe cover to change track",
+    "Title": "Car Mode"
+  },
   "ConfirmModal": {
     "Cancel": "Cancel",
     "Delete": "Delete"
