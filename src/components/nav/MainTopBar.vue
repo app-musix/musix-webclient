@@ -1,5 +1,5 @@
 <template>
-    <!-- Top bar inside the main panel (above 600px): SearchInput mathematically centered at 90%
+    <!-- Top bar inside the main panel (above 600px): SearchInput mathematically centered at 99%
          (shrinking symmetrically only when needed to clear the Car Mode icon on Android/iOS). -->
     <header class="main-topbar" :class="{ 'has-car-mode': supportsCarMode }">
         <SearchInput class="main-topbar-search" />
@@ -37,24 +37,23 @@ const UIStore = useInterface()
     justify-content: center;
     box-sizing: border-box;
     width: 100%;
-    padding: var(--sidepanel-padding);
-    border-bottom: var(--layout-panel-border);
+    padding: var(--sidepanel-padding) var(--sidepanel-padding) calc(var(--sidepanel-padding) + 20px);
 
     .main-topbar-search {
-        width: 90%;
+        width: 99%;
         min-width: 0;
         flex-shrink: 0;
     }
 
     &.has-car-mode .main-topbar-search {
-        // 90% when 5% on each side fits the car icon; shrinks symmetrically on narrower widths to stay perfectly centered
-        width: min(90%, calc(100% - (2 * var(--topbar-side-reserve))));
+        // 99% when each side fits the car icon; shrinks symmetrically on narrower widths to stay perfectly centered
+        width: min(99%, calc(100% - (2 * var(--topbar-side-reserve))));
     }
 
     .car-mode-trigger {
         position: absolute;
         right: var(--sidepanel-padding);
-        top: 50%;
+        top: calc(var(--sidepanel-padding) + (var(--sidepanel-item-height) / 2));
         transform: translateY(-50%);
         box-sizing: border-box;
         display: flex;

@@ -61,7 +61,7 @@ function toggleSidenav() {
 
     // Reserve symmetric space on both sides so SearchInput stays mathematically centered without colliding
     .topnav-search {
-        width: min(90%, calc(100% - (2 * 48px)));
+        width: min(99%, calc(100% - (2 * 48px)));
         min-width: 0;
         flex-shrink: 0;
 
@@ -71,7 +71,7 @@ function toggleSidenav() {
     }
 
     &.has-car-mode .topnav-search {
-        width: min(90%, calc(100% - (2 * 84px)));
+        width: min(99%, calc(100% - (2 * 84px)));
     }
 
     .right {

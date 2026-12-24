@@ -40,7 +40,7 @@
         gap: $smaller;
         height: unset;
         padding: 6px 8px;
-        margin: $medium 1rem;
+        margin: $medium 1rem calc(#{$medium} + 20px);
         border-radius: 5rem;
         background-color: $gray;
     }
