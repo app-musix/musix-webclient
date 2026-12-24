@@ -70,8 +70,21 @@ function toggleSidenav() {
         }
     }
 
-    &.has-car-mode .topnav-search {
-        width: min(99%, calc(100% - (2 * 84px)));
+    &.has-car-mode {
+        justify-content: flex-start;
+        gap: 8px;
+
+        .sidenav_toggle,
+        .right {
+            position: static;
+            transform: none;
+            flex-shrink: 0;
+        }
+
+        .topnav-search {
+            flex: 1 1 auto;
+            width: auto;
+        }
     }
 
     .right {
