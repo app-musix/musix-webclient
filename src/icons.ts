@@ -37,8 +37,6 @@ export { default as MenuEpsSinglesIcon } from "@/assets/icons/figma/ep.svg?raw";
 export { default as MenuSoundtrackIcon } from "@/assets/icons/figma/soundtrack.svg?raw";
 export { default as MenuLiveIcon } from "@/assets/icons/figma/live-album.svg?raw";
 export { default as MenuCompilationIcon } from "@/assets/icons/figma/compilation.svg?raw";
-// "Open in files" (the folder with the files)
-export { default as MenuOpenInFilesIcon } from "@/assets/icons/figma/files.svg?raw";
 // the arrow of the items with a submenu
 export { default as MenuSubmenuIcon } from "@/assets/icons/figma/chevron.svg?raw";
 // the mark of the playlists that already have the song (submenu "Add to playlist")

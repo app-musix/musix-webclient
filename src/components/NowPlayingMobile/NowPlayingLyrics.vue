@@ -194,5 +194,19 @@ onMounted(async () => {
             width: fit-content;
         }
     }
+
+    @media (min-width: 601px) {
+        .npl-lines {
+            --nplyrics-gap: 24px;
+            width: min(800px, 100%);
+        }
+
+        .line,
+        .npl-empty {
+            font-size: 2.25rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+    }
 }
 </style>

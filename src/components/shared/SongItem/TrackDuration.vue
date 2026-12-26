@@ -1,9 +1,9 @@
 <template>
     <div class="options-and-duration">
         <div
-            v-if="showInlineFavIcon"
+            v-if="panel"
             class="heart-icon"
-            :class="{ showInlineFavIcon, 'is_fav': is_fav && (highlightFavoriteTracks || panel) }"
+            :class="{ showInlineFavIcon: panel, 'is_fav': is_fav && panel }"
             @click.stop="$emit('toggleFav')"
         >
             <HeartSvg :state="is_fav" :no_emit="true" />
@@ -29,8 +29,7 @@ import HeartSvg from '../HeartSvg.vue'
 defineProps<{
     duration: number
     is_fav: boolean
-    showInlineFavIcon: boolean
-    highlightFavoriteTracks: boolean
+    showInlineFavIcon?: boolean
     showFavIcon?: boolean
     help_text?: string
     // the row of the panels of the Figma: the heart is always there (see SongItem and components/ArtistView/ArtistPanel.vue)

@@ -3,7 +3,7 @@
         <div class="tt select circular">{{ $t('CardList.SortBy') }}</div>
         <div class="left group">
             <SortKey
-                :items="($route.name == Routes.AlbumList ? albumitems : artistitems).concat(items)"
+                :items="(isAlbumRoute ? albumitems : artistitems).concat(items)"
                 :sortby="store.sortby"
                 :reverse="store.reverse"
             />
@@ -16,10 +16,11 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Routes } from '@/router'
 import { useRoute } from 'vue-router'
 
-import { useAlbumList, useArtistList } from '@/stores/pages/itemlist'
+import { useAlbumList, useArtistList, useSoundtrackList } from '@/stores/pages/itemlist'
 import SortKey from './SortKey.vue'
 import ChartSvg from '@/assets/icons/chart.svg'
 import { useT } from '@/i18n'
@@ -27,7 +28,12 @@ import { useT } from '@/i18n'
 const { t } = useT();
 
 const route = useRoute()
-const store = route.name === Routes.AlbumList ? useAlbumList() : useArtistList()
+const isAlbumRoute = computed(() => route.name === Routes.AlbumList || route.name === Routes.SoundtrackList)
+const store = computed(() => {
+    if (route.name === Routes.ArtistList) return useArtistList()
+    if (route.name === Routes.SoundtrackList) return useSoundtrackList()
+    return useAlbumList()
+})
 
 const items = [
     { key: 'trackcount', displayName: t('CardList.SortByOptions.TrackCount') },

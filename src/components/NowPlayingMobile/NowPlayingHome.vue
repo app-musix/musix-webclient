@@ -3,7 +3,16 @@
         <!-- the cover is the only thing that changes its size: a square as wide as the screen, or as tall as the room
              left by the rest. It stays right under the source name and above the texts; the free room is under all of it -->
         <div class="npm-cover-box">
-            <div class="npm-cover">
+            <div
+                class="npm-cover"
+                :class="{ 'is-clickable': !!albumhash }"
+                :role="albumhash ? 'button' : undefined"
+                :tabindex="albumhash ? 0 : undefined"
+                :aria-label="albumhash ? queue.currenttrack?.album || queue.currenttrack?.title : undefined"
+                @click="goToAlbum"
+                @keydown.enter.prevent="goToAlbum"
+                @keydown.space.prevent="goToAlbum"
+            >
                 <!-- the cover is as wide as the screen: the biggest thumbnail (up to 1200px, the one of the expanded cover of the album
                      page), not the 512px one, which looked soft on a phone and on a tablet (Rodrigo, 2026-11-16) -->
                 <ImageLoader
@@ -93,7 +102,13 @@ const addButton = ref<HTMLElement>()
 const optionsButton = ref<HTMLElement>()
 
 const hasTrack = computed(() => !!queue.currenttrack?.trackhash)
+const albumhash = computed(() => queue.currenttrack?.albumhash)
 const artists = computed(() => queue.currenttrack?.artists ?? [])
+
+function goToAlbum() {
+    if (!albumhash.value) return
+    emit('leave', { name: Routes.album, params: { albumhash: albumhash.value } })
+}
 
 const fallbackArtist = computed(() => {
     const albumartists = queue.currenttrack?.albumartists
@@ -172,6 +187,15 @@ function showOptions() {
         .il-image,
         .blurhash-placeholder {
             border-radius: var(--nowplaying-cover-radius);
+        }
+
+        &.is-clickable {
+            cursor: pointer;
+
+            &:focus-visible {
+                outline: 2px solid var(--color-primary-300);
+                outline-offset: 2px;
+            }
         }
     }
 

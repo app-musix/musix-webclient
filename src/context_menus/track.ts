@@ -3,7 +3,6 @@ import { Artist, Playlist, Track } from '@/interfaces'
 import { router as Router, Routes } from '@/router'
 
 import { Option } from '@/interfaces'
-import { openInFiles } from '@/requests/folders'
 import { addTracksToPlaylist, removeTracks } from '@/requests/playlists'
 
 import {
@@ -13,7 +12,6 @@ import {
     MenuAddToQueueIcon,
     MenuGoToAlbumIcon,
     MenuGoToArtistIcon,
-    MenuOpenInFilesIcon,
     MenuPlayNextIcon,
     SearchIcon,
 } from '@/icons'
@@ -140,15 +138,6 @@ export default async (track: Track): Promise<Option[]> => {
         children: () => goToArtist(track_artists),
     }
 
-    const open_in_explorer: Option = {
-        label: t('Menus.Common.OpenInFiles'),
-        action: () => {
-            openInFiles(track.filepath || track.folder || '')
-        },
-        icon: MenuOpenInFilesIcon,
-        menuIcon: true,
-    }
-
     const go_to_album: Option = {
         label: t('Menus.Track.GoToAlbum'),
         action: () => {
@@ -242,7 +231,6 @@ export default async (track: Track): Promise<Option[]> => {
         remove,
         [play_next, add_to_q, add_to_playlist],
         [go_to_album, go_to_artist],
-        [open_in_explorer],
         useAuth().is_admin ? [rename] : [],
         [search_on],
     ].filter(group => group.length)

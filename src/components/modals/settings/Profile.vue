@@ -190,9 +190,15 @@ onMounted(async () => {
         }
 
         button {
-            background: $darkblue;
+            background-color: var(--color-neutral-white);
+            color: var(--color-background);
+            font-weight: 700;
             padding: $medium 1.5rem;
             margin: 1rem auto;
+
+            &:hover {
+                background-color: var(--color-neutral-100);
+            }
         }
     }
 }

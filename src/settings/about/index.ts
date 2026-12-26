@@ -13,7 +13,9 @@ export default <SettingCategory>{
     groups: [
         {
             id: 'about',
-            title: t("Settings.About.Title"),
+            get title() {
+                return t("Settings.About.Title")
+            },
             icon: InfoSvg,
             settings: [
                 {

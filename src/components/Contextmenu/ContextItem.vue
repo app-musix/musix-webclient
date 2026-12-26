@@ -43,7 +43,6 @@
 import { createPopper, Instance, Modifier, Placement, Rect } from '@popperjs/core'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
-import { contextChildrenShowMode } from '@/enums'
 import { CheckIcon, MenuSubmenuIcon } from '@/icons'
 import useContextStore from '@/stores/context'
 import { claimInlineSubmenu, releaseInlineSubmenu } from './inlineSubmenu'
@@ -53,7 +52,6 @@ const context = useContextStore()
 
 const props = defineProps<{
     option: Option
-    childrenShowMode: contextChildrenShowMode
 }>()
 
 const emit = defineEmits<{
@@ -82,9 +80,9 @@ const childrenShown = ref(false)
 const childRef = ref<HTMLElement>()
 const parentRef = ref<HTMLElement>()
 
-// hover opens the submenu only with a mouse, in hover mode, on screens with room for a flyout
+// hover opens the submenu only with a mouse on screens with room for a flyout
 const opensOnHover = computed(() => {
-    return props.option.children && props.childrenShowMode === contextChildrenShowMode.hover && !compact.value
+    return Boolean(props.option.children && !compact.value)
 })
 
 let popperInstance: Instance | null = null
@@ -282,7 +280,9 @@ function runChildAction(action: () => void) {
         transform: scale(0);
         background-color: var(--menu-bg);
         padding: $small $smaller;
-        border: solid 1px $gray3;
+        border: none;
+        border-radius: var(--menu-radius);
+        box-shadow: var(--menu-shadow);
         opacity: 0;
         visibility: hidden;
         transition: opacity 0.25s ease-out, visibility 0.25s ease-out;

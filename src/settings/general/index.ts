@@ -5,11 +5,8 @@ import { SettingCategory } from '@/interfaces/settings'
 import * as strings from '../strings'
 import albums from './albums'
 import restore from './backup'
-import circularArtistImg from './circular-artist-img'
-import contextChildrenShowMode from './context-children-show-mode'
-import folderlistmode from './folderlistmode'
+import language from './language'
 import nowPlaying from './now-playing-group'
-import { SettingType } from '../enums'
 import rootDirSettings from './root-dirs'
 import artistSettings from './artists'
 import tracks from './tracks'
@@ -17,8 +14,8 @@ import tracks from './tracks'
 import AlbumSvg from '@/assets/icons/figma/album.svg?raw'
 import AvatarSvg from '@/assets/icons/figma/user.svg?raw'
 import FolderRawSvg from '@/assets/icons/folder.svg?raw'
+import GlobeSvg from '@/assets/icons/figma/globe.svg?raw'
 import TrackSvg from '@/assets/icons/figma/mic.svg?raw'
-import AppearanceRawSvg from '@/assets/icons/paintbrush.svg?raw'
 import CloudUploadRawSvg from '@/assets/icons/cloud-upload.svg?raw'
 import { fitIcon } from '../utils'
 import { useT } from '@/i18n'
@@ -27,69 +24,94 @@ const { t } = useT()
 
 // the old icons (not in the Figma) with the viewBox that gives them the proportion of the Figma ones
 const FolderSvg = fitIcon(FolderRawSvg, '1.9 1.47 24.18 24.18')
-const AppearanceSvg = fitIcon(AppearanceRawSvg, '-3.3 -2.71 33.91 33.91')
 const CloudUploadSvg = fitIcon(CloudUploadRawSvg, '-2.99 -3.24 35.89 35.89')
 
-const npStrings = strings.nowPlayingStrings
 const rootRootStrings = strings.manageRootDirsStrings
 
 export const general = {
-    // title: 'General',
     groups: [
         {
-            id: 'appearance',
-            title: t("Common.Appearance"),
-            desc: t("Settings.General.MainSettingsDescription"),
-            icon: AppearanceSvg,
+            id: 'general',
+            get title() {
+                return t('Settings.General.Title')
+            },
+            get desc() {
+                return t('Settings.General.MainSettingsDescription')
+            },
+            icon: GlobeSvg,
             settings: [
-                circularArtistImg,
-                ...contextChildrenShowMode,
-                ...folderlistmode,
+                ...language,
                 ...nowPlaying,
             ],
         },
-        
     ],
 } as SettingCategory
 
 export const library = {
-    title: t('Common.Library'),
+    get title() {
+        return t('Common.Library')
+    },
     show_if: loggedInUserIsAdmin,
     groups: [
         {
-            title: t("Common.Folders"),
+            id: 'folders',
+            get title() {
+                return t('Common.Folders')
+            },
             icon: FolderSvg,
-            desc: rootRootStrings.desc,
+            get desc() {
+                return rootRootStrings.desc
+            },
             settings: [...rootDirSettings],
         },
         {
+            id: 'tracks',
             // null means settings table is not created yet
             show_if: () => useSettings().feat !== null,
-            title: t("Common.Track", 2),
+            get title() {
+                return t('Common.Track', 2)
+            },
             icon: TrackSvg,
-            desc: t("Settings.General.TrackInfoSettingsDesc"),
+            get desc() {
+                return t('Settings.General.TrackInfoSettingsDesc')
+            },
             settings: [...tracks],
         },
         {
+            id: 'albums',
             // null means settings table is not created yet
             show_if: () => useSettings().feat !== null,
-            title: t("Common.Album", 2),
+            get title() {
+                return t('Common.Album', 2)
+            },
             icon: AlbumSvg,
-            desc: t("Settings.General.AlbumInfoSettingsDesc"),
+            get desc() {
+                return t('Settings.General.AlbumInfoSettingsDesc')
+            },
             settings: [...albums],
         },
         {
+            id: 'artists',
             // null means settings table is not created yet
             show_if: () => useSettings().feat !== null,
-            title: t("Common.Artist", 2),
+            get title() {
+                return t('Common.Artist', 2)
+            },
             icon: AvatarSvg,
-            desc: t("Settings.General.ArtistsDesc"),
+            get desc() {
+                return t('Settings.General.ArtistsDesc')
+            },
             settings: [...artistSettings],
         },
         {
-            title: t("Common.Backup"),
+            id: 'backup',
+            get title() {
+                return t('Common.Backup')
+            },
             icon: CloudUploadSvg,
-            desc: t("Settings.General.BackupMainDesc"),
+            get desc() {
+                return t('Settings.General.BackupMainDesc')
+            },
             settings: [...restore],
         },
     ],

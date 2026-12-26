@@ -26,15 +26,14 @@
 
 <script setup lang="ts">
 import { Routes } from "@/router";
-import { storeToRefs } from "pinia";
-import { computed, onMounted } from "vue";
+import { computed, onMounted, watch } from "vue";
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute } from "vue-router";
 
 import { useT } from "@/i18n";
 import updatePageTitle from "@/utils/updatePageTitle";
 
 import { maxAbumCards } from "@/stores/content-width";
-import { useAlbumList, useArtistList } from "@/stores/pages/itemlist";
+import { useAlbumList, useArtistList, useSoundtrackList } from "@/stores/pages/itemlist";
 
 import Fetcher from "@/components/ArtistView/AlbumsFetcher.vue";
 import CardRow from "@/components/shared/CardRow.vue";
@@ -43,12 +42,20 @@ import SortBanner from "@/components/CardListView/SortBanner.vue";
 
 const { t } = useT();
 const route = useRoute();
-const store = route.name == Routes.AlbumList ? useAlbumList() : useArtistList();
+const albumStore = useAlbumList();
+const artistStore = useArtistList();
+const soundtrackStore = useSoundtrackList();
 
-const { items: storeitems, total } = storeToRefs(store);
+const activeStore = computed(() => {
+  if (route.name == Routes.ArtistList) return artistStore;
+  if (route.name == Routes.SoundtrackList) return soundtrackStore;
+  return albumStore;
+});
 
 const scrollerItems = computed(() => {
   const items = [];
+  const store = activeStore.value;
+  const isAlbumType = route.name == Routes.AlbumList || route.name == Routes.SoundtrackList;
 
   items.push(
     ...[
@@ -56,7 +63,7 @@ const scrollerItems = computed(() => {
         id: "header",
         component: Header,
         props: {
-          total: total.value,
+          total: store.total,
         },
       },
       {
@@ -66,16 +73,14 @@ const scrollerItems = computed(() => {
     ]
   );
 
-  console.log(maxAbumCards.value)
-
-  const groups = Math.ceil(storeitems.value.length / maxAbumCards.value);
+  const groups = Math.ceil(store.items.length / maxAbumCards.value);
   for (let i = 0; i < groups; i++) {
     items.push({
-      id: i,
+      id: `${String(route.name)}-${i}`,
       component: CardRow,
       props: {
-        type: route.name == Routes.AlbumList ? "album" : "artist",
-        items: storeitems.value.slice(
+        type: isAlbumType ? "album" : "artist",
+        items: store.items.slice(
           i * maxAbumCards.value,
           (i + 1) * maxAbumCards.value
         ),
@@ -88,28 +93,51 @@ const scrollerItems = computed(() => {
     component: Fetcher,
     props: {
       fetch_callback: () => store.getMoreAlbums(),
-      show_text: storeitems.value.length < total.value && store.canFetch,
+      show_text: store.items.length < store.total && store.canFetch,
     },
   });
 
   return items;
 });
 
-onMounted(() =>
-  updatePageTitle(t(route.name == Routes.AlbumList ? "Common.Album" : "Common.Artist", 2))
+function syncPageTitle() {
+  if (route.name == Routes.SoundtrackList) {
+    updatePageTitle(t("Common.Soundtracks"));
+  } else {
+    updatePageTitle(t(route.name == Routes.AlbumList ? "Common.Album" : "Common.Artist", 2));
+  }
+}
+
+onMounted(() => {
+  syncPageTitle();
+  if (activeStore.value.items.length === 0) activeStore.value.restart();
+});
+
+watch(
+  () => route.name,
+  () => {
+    syncPageTitle();
+    if (activeStore.value.items.length === 0) activeStore.value.restart();
+  }
 );
 
 onBeforeRouteUpdate((to, from, next) => {
   const { sortby, reverse } = to.query;
-  store.setSort(sortby as string);
-  store.setReverse(reverse == "1");
+  const nextStore =
+    to.name == Routes.ArtistList
+      ? artistStore
+      : to.name == Routes.SoundtrackList
+      ? soundtrackStore
+      : albumStore;
+  if (sortby) nextStore.setSort(sortby as string);
+  if (reverse !== undefined) nextStore.setReverse(reverse == "1");
 
   next();
-  store.restart();
+  nextStore.restart();
 });
 
 onBeforeRouteLeave(() => {
-  store.clearStore(route.name as string);
+  activeStore.value.clearStore(route.name as string);
 });
 </script>
 

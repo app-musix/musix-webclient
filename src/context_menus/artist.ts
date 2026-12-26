@@ -2,16 +2,13 @@ import { Routes, router } from '@/router'
 
 import useArtistEdit from '@/stores/artistedit'
 import useAuth from '@/stores/auth'
-import { NotifType, useToast } from '@/stores/notification'
 import useCollection from '@/stores/pages/collections'
 import useTracklist from '@/stores/queue/tracklist'
 import useSettings from '@/stores/settings'
 
 import { getArtistTracks } from '@/requests/artists'
 import { addOrRemoveItemFromCollection } from '@/requests/collections'
-import { openInFiles } from '@/requests/folders'
 import { addArtistToPlaylist } from '@/requests/playlists'
-import { commonFolder } from '@/utils/commonFolder'
 
 import {
     DeleteIcon,
@@ -19,12 +16,11 @@ import {
     MenuAddToCollectionIcon,
     MenuAddToPlaylistIcon,
     MenuAddToQueueIcon,
-    MenuOpenInFilesIcon,
     MenuPlayNextIcon,
     MenuUpdateCoverIcon,
     SearchIcon,
 } from '@/icons'
-import { Artist, Collection, Option, Playlist, Track } from '@/interfaces'
+import { Artist, Collection, Option, Playlist } from '@/interfaces'
 import { getAddToCollectionOptions, getAddToPlaylistOptions, get_find_on_social, insetSeparator } from './utils'
 import { useT } from '@/i18n'
 
@@ -44,25 +40,6 @@ function pickImage(done: (file: File) => void) {
         if (file) done(file)
     }
     picker.click()
-}
-
-/**
- * The folder of the artist: the one that holds all of their tracks. If that is a root of the library (the tracks
- * come from different places) there is no folder worth opening: it is the folder of the first album, and the
- * toast says so.
- */
-async function artistFolder(artisthash: string): Promise<string> {
-    const tracks: Track[] = await getArtistTracks(artisthash)
-    const folder = commonFolder(tracks)
-    const roots = useSettings().root_dirs.map(dir => dir.replace(/[\/]+$/, ''))
-
-    if (folder && roots.includes(folder.replace(/[\/]+$/, ''))) {
-        const first = tracks.find(track => track.folder)?.folder ?? ''
-        if (first) useToast().showNotification(t('Menus.Artist.OpenInFilesRoot'), NotifType.Info)
-        return first
-    }
-
-    return folder
 }
 
 export default async (artisthash: string, artistname: string) => {
@@ -169,13 +146,6 @@ export default async (artisthash: string, artistname: string) => {
         action: () => pickImage(file => edit.startHero(artisthash, file)),
     }
 
-    const open_in_files: Option = {
-        label: t('Menus.Common.OpenInFiles'),
-        icon: MenuOpenInFilesIcon,
-        menuIcon: true,
-        action: () => openInFiles(() => artistFolder(artisthash)),
-    }
-
     const rename: Option = {
         label: t('Menus.Artist.Rename'),
         icon: EditIcon,
@@ -199,7 +169,6 @@ export default async (artisthash: string, artistname: string) => {
             router.currentRoute.value.name === Routes.Page ? remove_from_collection : add_to_page,
         ],
         admin ? [update_thumbnail, ...(useSettings().is_panel_layout ? [update_hero] : [])] : [],
-        [open_in_files],
         admin ? [rename] : [],
         [find_on_social],
     ].filter(group => group.length)

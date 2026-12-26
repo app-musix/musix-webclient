@@ -79,7 +79,6 @@ export const paths = {
         },
         folder: {
             base: '/folder',
-            showInFiles: '/folder/show-in-files',
         },
         dir_browser: '/folder/dir-browser',
         playlist: {

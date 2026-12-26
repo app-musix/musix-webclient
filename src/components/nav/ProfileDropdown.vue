@@ -11,14 +11,12 @@
             :key="option.label"
             class="context-item menu-icon"
             :option="option"
-            :children-show-mode="settings.contextChildrenShowMode"
             @hideContextMenu="noop"
         />
         <div class="separator"></div>
         <ContextItem
             class="context-item menu-icon critical"
             :option="logout"
-            :children-show-mode="settings.contextChildrenShowMode"
             @hideContextMenu="noop"
         />
     </div>
@@ -30,7 +28,6 @@ import { Option } from '@/interfaces'
 import { triggerScan } from '@/requests/settings/rootdirs'
 import useAuth from '@/stores/auth'
 import useModal from '@/stores/modal'
-import useSettings from '@/stores/settings'
 import { useT } from '@/i18n'
 
 import ContextItem from '../Contextmenu/ContextItem.vue'
@@ -38,7 +35,6 @@ import ContextItem from '../Contextmenu/ContextItem.vue'
 const { t } = useT()
 const auth = useAuth()
 const modal = useModal()
-const settings = useSettings()
 
 const scanAndSettings: Option[] = [
     { label: t('ProfileDropdown.QuickScan'), icon: RefreshIcon, action: () => triggerScan(false), menuIcon: true },

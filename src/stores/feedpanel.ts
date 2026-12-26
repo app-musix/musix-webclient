@@ -1,55 +1,73 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
+import { paths } from '@/config'
 import { Album, Artist, Track } from '@/interfaces'
-import { getHomePageData } from '@/requests/home'
 import { getPlaylist } from '@/requests/playlists'
 import { getChartItem } from '@/requests/stats'
+import useAxios from '@/requests/useAxios'
 
-// The FeedPanel of the Home (desktop, above 600px): four rows of 8 cards, always (recently played tracks on top).
-export const FEED_CARDS = 8
+// Up to 30 items per horizontal carousel on Home
+export const FEED_CARDS = 30
 
-// The page "View history" lists everything that was played; the server has no cap on `limit`, and 500 is
-// far more than anyone scrolls (no pagination).
-export const HISTORY_LIMIT = 500
-
-// "Recently added" comes from the homepage entry (already turned into albums, artists, folders and tracks). It
-// mixes the types and the row only has album cards, so ask for more than 8 and keep the albums.
-const RECENTLY_ADDED_POOL = 40
-
-type RecentItem = { type: string; item?: Album }
+function pickDailyAlbum(pool: Album[]): Album | null {
+    if (!pool.length) return null
+    const now = new Date()
+    const seedStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+    let hash = 2166136261
+    for (let i = 0; i < seedStr.length; i++) {
+        hash ^= seedStr.charCodeAt(i)
+        hash = Math.imul(hash, 16777619)
+    }
+    const index = Math.abs(hash) % pool.length
+    return pool[index] ?? pool[0]
+}
 
 export default defineStore('feedpanel', () => {
+    const dailyAlbum = ref<Album | null>(null)
     const recentlyPlayed = ref<Track[]>([])
     const topArtists = ref<Artist[]>([])
     const topAlbums = ref<Album[]>([])
     const recentlyAdded = ref<Album[]>([])
 
     async function fetchAll() {
-        const [artists, albums, home, recent] = await Promise.all([
+        const [dailyRes, artists, albums, addedRes, recent] = await Promise.all([
+            useAxios({
+                url: '/nothome/daily-album',
+                method: 'GET',
+            }),
             getChartItem('artists', 'alltime', FEED_CARDS, 'playcount'),
             getChartItem('albums', 'alltime', FEED_CARDS, 'playcount'),
-            getHomePageData(RECENTLY_ADDED_POOL),
-            // the special playlist "recentlyplayed": the last plays, the latest first (the server ignores the limit)
+            useAxios({
+                url: `${paths.api.getall.albums}?start=0&limit=${FEED_CARDS}&sortby=created_date&reverse=1`,
+                method: 'GET',
+            }),
             getPlaylist('recentlyplayed'),
         ])
 
-        if (Array.isArray(recent?.tracks)) recentlyPlayed.value = recent.tracks.slice(0, FEED_CARDS)
+        if (Array.isArray(recent?.tracks)) {
+            const seen = new Set<string>()
+            const distinct: Track[] = []
+            for (const track of recent.tracks) {
+                const key = track?.trackhash
+                if (!key || seen.has(key)) continue
+                seen.add(key)
+                distinct.push(track)
+                if (distinct.length >= FEED_CARDS) break
+            }
+            recentlyPlayed.value = distinct
+        }
 
-        // a request that failed leaves its row as it was (and the page does not break)
         if (Array.isArray(artists?.data?.artists)) topArtists.value = artists.data.artists.slice(0, FEED_CARDS)
         if (Array.isArray(albums?.data?.albums)) topAlbums.value = albums.data.albums.slice(0, FEED_CARDS)
 
-        if (Array.isArray(home)) {
-            const entry = home.find((e: any) => e && e.recently_added)?.recently_added
-            const items: RecentItem[] = entry?.items ?? []
-
-            recentlyAdded.value = items
-                .filter(i => i.type === 'album' && i.item)
-                .map(i => i.item as Album)
-                .slice(0, FEED_CARDS)
+        if (Array.isArray(addedRes?.data?.items)) {
+            recentlyAdded.value = addedRes.data.items.slice(0, FEED_CARDS)
         }
+
+        const candidatePool = recentlyAdded.value.length ? recentlyAdded.value : topAlbums.value
+        dailyAlbum.value = dailyRes?.data?.album ?? pickDailyAlbum(candidatePool)
     }
 
-    return { recentlyPlayed, topArtists, topAlbums, recentlyAdded, fetchAll }
+    return { dailyAlbum, recentlyPlayed, topArtists, topAlbums, recentlyAdded, fetchAll }
 })

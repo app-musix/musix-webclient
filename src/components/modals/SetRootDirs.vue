@@ -209,6 +209,16 @@ onMounted(() => {
       padding: 0 1rem;
       font-variant-numeric: tabular-nums;
     }
+
+    .btn-active {
+      background-color: var(--color-neutral-white);
+      color: var(--color-background);
+      font-weight: 700;
+
+      &:hover {
+        background-color: var(--color-neutral-100);
+      }
+    }
   }
 
   .f-item {
@@ -225,11 +235,11 @@ onMounted(() => {
   }
 
   .f-item.selected {
-    background-color: #234ece;
+    background-color: var(--color-neutral-700);
   }
 
   .f-item.selected > svg {
-    color: $white;
+    color: var(--color-neutral-white);
   }
 }
 </style>

@@ -4,6 +4,7 @@ import AlbumsSvg from "@/assets/icons/figma/album.svg";
 import ArtistsSvg from "@/assets/icons/figma/artist.svg";
 import HeartSvg from "@/assets/icons/figma/favorite.svg";
 import PlaylistSvg from "@/assets/icons/figma/playlist.svg";
+import SoundtrackSvg from "@/assets/icons/figma/soundtrack.svg";
 import HomeSvg from "@/assets/icons/figma/home.svg";
 import { useT } from "@/i18n";
 
@@ -13,48 +14,55 @@ export const useNavItems = () => {
   const { t } = useT()
 
   const albums = {
-    name: t('LeftSidebar.NavItems.Albums'),
+    get name() { return t('LeftSidebar.NavItems.Albums') },
     route_name: Routes.AlbumList,
     icon: AlbumsSvg,
   };
 
   const artists = {
-    name: t('LeftSidebar.NavItems.Artists'),
+    get name() { return t('LeftSidebar.NavItems.Artists') },
     route_name: Routes.ArtistList,
     icon: ArtistsSvg,
   };
 
   const favorites = {
-    name: t('LeftSidebar.NavItems.Favorites'),
+    get name() { return t('LeftSidebar.NavItems.Favorites') },
     route_name: Routes.favorites,
     icon: HeartSvg,
   };
 
   const playlists = {
-    name: t('LeftSidebar.NavItems.Playlists'),
+    get name() { return t('LeftSidebar.NavItems.Playlists') },
     route_name: Routes.playlists,
     icon: PlaylistSvg,
   };
 
+  const soundtracks = {
+    get name() { return t('Common.Soundtracks') },
+    route_name: Routes.SoundtrackList,
+    icon: SoundtrackSvg,
+  };
+
   const home = {
-    name: t('LeftSidebar.NavItems.Home'),
+    get name() { return t('LeftSidebar.NavItems.Home') },
     route_name: Routes.Home,
     icon: HomeSvg,
   };
 
-  // the side panel: Home, Albums, Artists, Playlists and Favorites, a divider, and the pinned playlists under it
+  // the side panel: Home, Albums, Artists, Playlists, Soundtracks and Favorites, a divider, and the pinned playlists under it
   const menus = [
     home,
     albums,
     artists,
     playlists,
+    soundtracks,
     favorites,
     {
       separator: true,
     },
   ];
 
-  const topnavitems = [home, albums, artists, playlists, favorites];
+  const topnavitems = [home, albums, artists, playlists, soundtracks, favorites];
 
   return { menus, topnavitems };
 };

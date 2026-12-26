@@ -1,9 +1,7 @@
 <template>
   <div
     class="index t-center ellip"
-    :class="{ 'ready': !showInlineFavIcon && !reorderable && !panel, reorderable, held, panel }"
-    @click.prevent="!reorderable && !panel && $emit('addToFav')"
-    @dblclick.prevent.stop="() => {}"
+    :class="{ 'ready': !reorderable && !panel, reorderable, held, panel }"
     @pointerdown="rememberPointer"
     @contextmenu="stopTouchMenu"
   >
@@ -18,7 +16,11 @@
       @pointerenter="$emit('dragHover')"
       @pointerdown="$emit('dragStart', $event)"
     ></div>
-    <div v-else-if="!showInlineFavIcon" class="heart-icon">
+    <div
+      v-else-if="!panel"
+      class="heart-icon"
+      @click.stop.prevent="$emit('addToFav')"
+    >
       <HeartSvg :state="is_fav" :no_emit="true" />
     </div>
   </div>
@@ -30,7 +32,6 @@ import HeartSvg from "../HeartSvg.vue";
 const props = defineProps<{
   index: number | string;
   is_fav: boolean | undefined;
-  showInlineFavIcon: boolean;
   reorderable?: boolean;
   // the row is being dragged: the number is already the handle
   held?: boolean;

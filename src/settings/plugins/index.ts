@@ -8,15 +8,21 @@ import { useT } from '@/i18n'
 const { t } = useT()
 
 export default <SettingCategory>{
-    title: t("Common.Plugins"),
+    get title() {
+        return t("Common.Plugins")
+    },
     show_if: loggedInUserIsAdmin,
     groups: [
         {
-            title: t("Common.Lyrics"),
+            id: 'lyrics',
+            get title() {
+                return t("Common.Lyrics")
+            },
             icon: LyricsSvg,
-            desc: t("Settings.Plugins.LyricsDescription"),
+            get desc() {
+                return t("Settings.Plugins.LyricsDescription")
+            },
             settings: lyrics,
-            experimental: true,
         },
     ],
 }

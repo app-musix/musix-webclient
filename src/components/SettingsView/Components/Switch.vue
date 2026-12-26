@@ -13,7 +13,7 @@ defineProps<{
 <style lang="scss">
 .switch {
   height: 1.5rem;
-  background-color: rgb(109, 108, 108);
+  background-color: var(--color-neutral-700);
   width: 2.5rem;
   padding: $smaller;
   position: relative;
@@ -24,18 +24,18 @@ defineProps<{
     transition: all 0.25s ease;
     height: 1rem;
     aspect-ratio: 1;
-    background-color: rgb(226, 226, 226);
+    background-color: var(--color-neutral-300);
     position: absolute;
     left: $smaller;
   }
 }
 
 .toggled {
-  background-color: $darkestblue;
+  background-color: var(--color-neutral-white);
   transition-delay: 0.15s;
 
   .circle {
-    background-color: white;
+    background-color: var(--color-background);
     left: calc((100% - ($smaller + 1rem)));
   }
 }

@@ -6,7 +6,7 @@
                     // return true
                     return g.show_if ? g.show_if() : true
                 })"
-                :key="group.title"
+                :key="group.groups[0]?.id || group.title"
                 class="group"
             >
                 <div v-if="group.title" class="gtitle">
@@ -15,13 +15,13 @@
                 <div class="gitems">
                     <div
                         v-for="item in group.groups"
-                        :key="item.title"
+                        :key="item.id || item.title"
                         class="gitem rounded-sm"
                         :class="{
-                            active: currentGroup && item.title === currentGroup.title,
+                            active: currentGroup && (item.id || item.title) === (currentGroup.id || currentGroup.title),
                             subscription: item.id === 'subscription',
                         }"
-                        @click="() => $emit('setTab', item.title || '')"
+                        @click="() => $emit('setTab', item.id || item.title || '')"
                     >
                         <Avatar v-if="item.id === 'profile'" :size="18" :name="auth.user.username || ''" />
                         <span v-else class="icon" v-html="item.icon"></span>
