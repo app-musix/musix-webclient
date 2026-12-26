@@ -2,7 +2,7 @@
   <div
     class="f-container rounded-sm"
     :class="{
-      'list-mode': isSmallestPhone ? true : settings.folder_list_mode,
+      'list-mode': isSmallestPhone,
     }"
   >
     <div id="f-items" class="rounded">
@@ -14,14 +14,11 @@
 <script setup lang="ts">
 import { Folder } from "@/interfaces";
 import { isSmallestPhone } from "@/stores/content-width";
-import useSettingsStore from "@/stores/settings";
 import FolderItem from "./FolderItem.vue";
 
 defineProps<{
   folders: Folder[];
 }>();
-
-const settings = useSettingsStore();
 </script>
 
 <style lang="scss">

@@ -1,6 +1,6 @@
 <template>
   <div class="tracktitle flex">
-    <div class="thumbnail" @click.prevent="$emit('play')">
+    <div class="thumbnail">
       <img :src="imguri + track.image" class="album-art image rounded-sm" />
       <div
         class="now-playing-track-indicator"
@@ -21,7 +21,7 @@
       </div>
     </div>
     <div v-tooltip class="song-title">
-      <div class="with-flag" @click.prevent="$emit('play')">
+      <div class="with-flag">
         <span class="title ellip">
           {{ track.title }}
         </span>

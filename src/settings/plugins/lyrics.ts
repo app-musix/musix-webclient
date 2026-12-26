@@ -8,15 +8,21 @@ import { useT } from '@/i18n'
 const { t } = useT()
 
 const toggle_lyrics_plugin = <Setting>{
-    title: t("Settings.Plugins.Lyrics.ToggleLyrics.Title"),
+    get title() {
+        return t("Settings.Plugins.Lyrics.ToggleLyrics.Title")
+    },
     type: SettingType.binary,
     state: () => useSettings().use_lyrics_plugin,
     action: () => useSettings().toggleLyricsPlugin(),
 }
 
 const auto_download_lyrics = <Setting>{
-    title: t("Settings.Plugins.Lyrics.AutoDownload.Title"),
-    desc:  t("Settings.Plugins.Lyrics.AutoDownload.Description"),
+    get title() {
+        return t("Settings.Plugins.Lyrics.AutoDownload.Title")
+    },
+    get desc() {
+        return t("Settings.Plugins.Lyrics.AutoDownload.Description")
+    },
     type: SettingType.binary,
     state: () => useSettings().lyrics_plugin_settings.auto_download,
     action: () => useSettings().toggleLyricsAutoDownload(),
@@ -24,8 +30,12 @@ const auto_download_lyrics = <Setting>{
 }
 
 const auto_download_on_unsynced = <Setting>{
-    title: t("Settings.Plugins.Lyrics.OverrideLocal.Title"),
-    desc: t("Settings.Plugins.Lyrics.OverrideLocal.Description"),
+    get title() {
+        return t("Settings.Plugins.Lyrics.OverrideLocal.Title")
+    },
+    get desc() {
+        return t("Settings.Plugins.Lyrics.OverrideLocal.Description")
+    },
     type: SettingType.binary,
     state: () => useSettings().lyrics_plugin_settings.overide_unsynced,
     action: () => useSettings().toggleLyricsOverideUnsynced(),

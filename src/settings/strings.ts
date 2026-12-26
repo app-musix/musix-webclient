@@ -15,34 +15,48 @@ interface S {
 }
 
 export const nowPlayingStrings = {
-  title: t('Settings.NowPlaying.Title'),
-  desc: t("Settings.NowPlaying.Description"),
+  get title() {
+    return t('Settings.NowPlaying.Title');
+  },
+  get desc() {
+    return t("Settings.NowPlaying.Description");
+  },
   settings: {
-    album_art: t('Settings.NowPlaying.AlbumArt'),
+    get album_art() {
+      return t('Settings.NowPlaying.AlbumArt');
+    },
   },
 } as S;
 
-export const contextChildrenShowModeStrings = <S>{
-  settings: {
-    show_mode: t('Settings.ContextChildren.ShowMode'),
-  },
-};
-
 export const showMasterFlag = <S>{
   settings: {
-    show_flag: t('Settings.MasterFlag.Show'),
+    get show_flag() {
+      return t('Settings.MasterFlag.Show');
+    },
   },
 };
 
 export const showFoldersAsStrings = <S>{
-  settings: { show_folders_as: t("Settings.ShowFolders.As")},
+  settings: {
+    get show_folders_as() {
+      return t("Settings.ShowFolders.As");
+    },
+  },
 };
 
 export const manageRootDirsStrings = <S>{
-  title: t("Settings.RootDirs.Title"),
-  desc: t("Settings.RootDirs.Description"),
+  get title() {
+    return t("Settings.RootDirs.Title");
+  },
+  get desc() {
+    return t("Settings.RootDirs.Description");
+  },
   settings: {
-    change: t("Settings.RootDirs.Change"),
-    list_root_dirs: t("Settings.RootDirs.Current"),
+    get change() {
+      return t("Settings.RootDirs.Change");
+    },
+    get list_root_dirs() {
+      return t("Settings.RootDirs.Current");
+    },
   },
 };

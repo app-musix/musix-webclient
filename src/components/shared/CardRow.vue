@@ -22,21 +22,18 @@ const items = computed(() => {
             key: '',
         }
 
-        switch (item['type']) {
-            case 'album':
-                i.component = AlbumCard
-                i.key = item.albumhash
-                i.props = {
-                    album: item,
-                }
-                break
-            case 'artist':
-                i.component = ArtistCard
-                i.key = item.artisthash
-                i.props = {
-                    artist: item,
-                }
-                break
+        if (item['type'] === 'artist' || ('artisthash' in item && !('albumhash' in item))) {
+            i.component = ArtistCard
+            i.key = item.artisthash
+            i.props = {
+                artist: item,
+            }
+        } else if ('albumhash' in item) {
+            i.component = AlbumCard
+            i.key = item.albumhash
+            i.props = {
+                album: item,
+            }
         }
 
         return i

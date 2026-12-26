@@ -15,7 +15,6 @@
       class="context-item"
       :class="[{ critical: option.critical, 'menu-icon': option.menuIcon, inset: option.inset }, option.type]"
       :option="option"
-      :children-show-mode="settings.contextChildrenShowMode"
       @hideContextMenu="context.hideContextMenu()"
     />
   </div>
@@ -26,12 +25,10 @@ import { onClickOutside } from "@vueuse/core";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 
 import useContextStore from "@/stores/context";
-import useSettingsStore from "@/stores/settings";
 
 import ContextItem from "./Contextmenu/ContextItem.vue";
 
 const context = useContextStore();
-const settings = useSettingsStore();
 const contextMenuRef = ref<HTMLElement>();
 
 let watcher: any = null;

@@ -12,15 +12,12 @@
             @set-tab="tab => (currentTab = tab)"
         />
         <div v-if="showContent" class="content">
-            <div v-auto-animate class="head">
+            <div class="head">
                 <div class="h2">
                     <button v-if="isSmallPhone" class="back" @click="handleGoBack">
                         <ArrowSvg />
                     </button>
                     {{ currentGroup?.displayName || currentGroup?.title }}
-                    <span v-if="currentGroup?.experimental" class="badge experimental circular">
-                        {{ currentGroup?.experimental ? $t('Settings.Experimental') : '' }}
-                    </span>
                 </div>
                 <div v-if="currentGroup?.desc" class="desc">
                     {{ currentGroup?.desc }}
@@ -47,9 +44,10 @@ const emit = defineEmits<{
 
 const currentTab = ref<string>('')
 const currentGroup = computed(() => {
+    const tab = currentTab.value === 'appearance' ? 'general' : currentTab.value
     for (const group of settingGroups) {
         for (const settings of group.groups) {
-            if (settings.title === currentTab.value) {
+            if ((settings.id || settings.title) === tab) {
                 return settings
             }
         }
@@ -62,7 +60,7 @@ const currentGroup = computed(() => {
     // select default tab
     for (const group of settingGroups) {
         for (const settings of group.groups) {
-            if (settings.id === 'appearance') {
+            if (settings.id === 'general') {
                 return settings
             }
         }
@@ -122,6 +120,16 @@ $modalheight: 38rem;
                 opacity: 0.5;
                 font-size: 0.8rem;
             }
+        }
+    }
+
+    .btn-active {
+        background-color: var(--color-neutral-white);
+        color: var(--color-background);
+        font-weight: 700;
+
+        &:hover {
+            background-color: var(--color-neutral-100);
         }
     }
 

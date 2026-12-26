@@ -2,7 +2,6 @@
     <div
         class="songlist-item rounded-sm"
         :class="[{ current: isCurrent() }, { contexton: context_menu_showing }, { reorderable, dragging, panel }]"
-        @dblclick="!panel && emitUpdate()"
         @contextmenu.prevent="onContextMenu"
         @pointerdown="onRowPointerDown"
         @dragstart.prevent
@@ -13,7 +12,6 @@
             v-if="!isSmall || reorderable || panel"
             :index="index"
             :is_fav="is_fav"
-            :show-inline-fav-icon="settings.showInlineFavIcon"
             :reorderable="reorderable"
             :panel="panel"
             :held="isSmall && (held || dragging)"
@@ -42,9 +40,8 @@
             :help_text="track.help_text"
             :is_fav="is_fav"
             :show-fav-icon="!isFavoritesPage"
-            :show-inline-fav-icon="settings.showInlineFavIcon || panel"
+            :show-inline-fav-icon="Boolean(panel)"
             :panel="panel"
-            :highlight-favorite-tracks="settings.highlightFavoriteTracks"
             @showMenu="showMenu"
             @toggleFav="addToFav(track.trackhash)"
         />
@@ -67,9 +64,7 @@ import TrackAlbum from './SongItem/TrackAlbum.vue'
 import TrackDuration from './SongItem/TrackDuration.vue'
 import TrackIndex from './SongItem/TrackIndex.vue'
 import TrackTitle from './SongItem/TrackTitle.vue'
-import useSettings from '@/stores/settings'
 
-const settings = useSettings()
 const context_menu_showing = ref(false)
 
 const queue = useQueueStore()
@@ -105,11 +100,10 @@ function emitUpdate() {
     emit('playThis')
 }
 
-// the panel row plays with one click, anywhere but on what has its own action (the title and the cover play by
-// themselves, the links go to their page, the heart and the options do theirs)
+// Clicking anywhere on a track row plays it, except on interactive child controls (artist/album links, favorite heart, options menu)
 function onRowClick(e: MouseEvent) {
-    if (!props.panel) return
-    if ((e.target as HTMLElement).closest('a, .tracktitle, .heart-icon, .options-icon')) return
+    const target = e.target as HTMLElement | null
+    if (target?.closest('a, button, .heart-icon, .options-icon')) return
     emitUpdate()
 }
 
@@ -189,6 +183,7 @@ const isFavoritesPage = route.path.startsWith('/favorites')
     font-weight: 500;
     line-height: 1.2;
     height: $song-item-height;
+    cursor: pointer;
     user-select: none;
     padding-left: $small;
     position: relative;

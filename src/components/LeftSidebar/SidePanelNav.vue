@@ -132,6 +132,10 @@ const buttons = menus.filter((menu) => !("separator" in menu));
     gap: var(--sidepanel-items-collapsed-gap);
   }
 
+  .nav-item {
+    padding-inline: calc((36px - var(--sidepanel-icon-slot)) / 2);
+  }
+
   .nav-item span,
   .pinned-playlist span {
     opacity: 0;

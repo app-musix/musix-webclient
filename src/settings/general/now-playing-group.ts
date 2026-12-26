@@ -9,28 +9,15 @@ const { t } = useT()
 const settings = useSettingsStore
 
 const showNowPlayingOnTabTitle: Setting = {
-    title: t("Settings.General.NowPlaying.OnTabTitle.Title"),
-    desc: t("Settings.General.NowPlaying.OnTabTitle.Description"),
+    get title() {
+        return t('Settings.General.NowPlaying.OnTabTitle.Title')
+    },
+    get desc() {
+        return t('Settings.General.NowPlaying.OnTabTitle.Description')
+    },
     type: SettingType.binary,
     state: () => settings().nowPlayingTrackOnTabTitle,
     action: () => settings().toggleNowPlayingTrackOnTabTitle(),
 }
 
-const showInlineFavIcon: Setting = {
-    title: t("Settings.General.NowPlaying.FavoriteInline.Title"),
-    desc: t('Settings.General.NowPlaying.FavoriteInline.Description'),
-    type: SettingType.binary,
-    state: () => settings().showInlineFavIcon,
-    action: () => settings().toggleShowInlineFavIcon(),
-}
-
-const highlightFavoriteTracks: Setting = {
-    title: t("Settings.General.NowPlaying.HighlightFavorite.Title"),
-    desc: t("Settings.General.NowPlaying.HighlightFavorite.Description"),
-    type: SettingType.binary,
-    state: () => settings()._highlightFavoriteTracks,
-    action: () => settings().toggleHighlightFavoriteTracks(),
-    show_if: () => settings().showInlineFavIcon,
-}
-
-export default [showNowPlayingOnTabTitle, showInlineFavIcon, highlightFavoriteTracks]
+export default [showNowPlayingOnTabTitle]

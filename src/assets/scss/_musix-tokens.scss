@@ -140,8 +140,8 @@
   --sidepanel-item-gap: 12px; // entre o ícone e o texto
   --sidepanel-items-gap: 8px; // entre os botões de navegação (painel aberto)
   --sidepanel-items-collapsed-gap: 10px; // o mesmo, no painel fechado (o Penpot desenha 10 nele e 8 no aberto)
-  --sidepanel-icon-slot: 20px; // o espaço do ícone na linha: o vetor do Penpot é de 20 x 20 e o SVG tem 24 com 2 de margem, então ele é desenhado em 24 e o excesso vaza
-  --sidepanel-icon-size: 24px; // o SVG do ícone, em tamanho natural (o glifo fica com 20)
+  --sidepanel-icon-slot: 16px; // reduzido em 20% (era 20px): glifo de 16 x 16 alinhado na linha
+  --sidepanel-icon-size: 19.2px; // reduzido em 20% (era 24px): SVG de 24 desenhado a 0,8x (glifo fica com 16)
   --sidepanel-nav-color: var(--color-neutral-100);
   --sidepanel-playlists-gap: 8px;
   --sidepanel-playlist-padding-x: 8px; // era 12

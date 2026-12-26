@@ -15,16 +15,24 @@ const { t } = useT();
 // }
 
 const use_silence: Setting = {
-    title: t("Settings.Audio.UseSilence.Title"),
-    desc: t("Settings.Audio.UseSilence.Description"),
+    get title() {
+        return t("Settings.Audio.UseSilence.Title")
+    },
+    get desc() {
+        return t("Settings.Audio.UseSilence.Description")
+    },
     type: SettingType.binary,
     state: () => settings().use_silence_skip,
     action: () => settings().toggleUseSilenceSkip(),
 }
 
 const use_crossfade: Setting = {
-    title: t('Settings.Audio.UseCrossfade.Title'),
-    desc: t('Settings.Audio.UseCrossfade.Description'),
+    get title() {
+        return t('Settings.Audio.UseCrossfade.Title')
+    },
+    get desc() {
+        return t('Settings.Audio.UseCrossfade.Description')
+    },
     type: SettingType.binary,
     state: () => settings().use_crossfade,
     action: () => settings().toggleCrossfade(),
@@ -33,8 +41,12 @@ const use_crossfade: Setting = {
 }
 
 const crossfade: Setting = {
-    title: t('Settings.Audio.CrossfadeDuration.Title'),
-    desc: t('Settings.Audio.CrossfadeDuration.Description'),
+    get title() {
+        return t('Settings.Audio.CrossfadeDuration.Title')
+    },
+    get desc() {
+        return t('Settings.Audio.CrossfadeDuration.Description')
+    },
     type: SettingType.locked_number_input,
     state: () => settings().crossfade_duration_seconds,
     action: (duration: number) => settings().setCrossfadeDuration(duration),

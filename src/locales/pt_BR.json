@@ -1,0 +1,1016 @@
+{
+  "Accounts": {
+    "Admin": "Administrador",
+    "AdminDesc": "Pode fazer tudo",
+    "AllUsers": "Todos os usuários",
+    "EnableGuestAccess": "Ativar acesso de convidado",
+    "EnableGuestAccessDesc": "Permitir acesso ao site sem uma conta",
+    "NewUser": "Novo usuário",
+    "NoSelfDelete": "Desculpe! Você não pode excluir sua própria conta",
+    "ShowUsersOnLogin": "Mostrar usuários no login",
+    "ShowUsersOnLoginDesc": "Exibir uma lista de usuários do servidor ao entrar"
+  },
+  "AlbumView": {
+    "AlbumBy": "Álbum de ",
+    "DiskNumber": "Disco {num}",
+    "ExpandCover": "Expandir capa do álbum",
+    "GenreBanner": {
+      "GenreDoesNotExist": "Sem gêneros",
+      "GenreExists": "Gêneros"
+    },
+    "Options": "Opções do álbum",
+    "PlayDisc": "Ouvir disco",
+    "RenameAlbum": {
+      "BackToName": "Voltar",
+      "Close": "Fechar",
+      "Done": "Álbum renomeado em {count} arquivos",
+      "DonePartial": "Álbum renomeado em {ok} arquivos, {failed} falharam",
+      "DistinctTitles": "Os arquivos têm valores diferentes na tag Álbum ({titles}). Todos receberão o mesmo título.",
+      "EditName": "Renomear álbum",
+      "Error": "Não foi possível renomear o álbum",
+      "Failed": "Arquivos que falharam (mantêm o título antigo)",
+      "GoToAlbum": "Ir para o álbum",
+      "Merge": "\"{title}\" já existe ({count} faixas): os dois álbuns serão mesclados",
+      "NewName": "Novo título",
+      "NoAlbumTag": "Arquivos sem tag de álbum (nada é criado neles, não serão alterados): {count}",
+      "NotWritable": "Arquivos sem permissão de escrita: {count}",
+      "Preview": "Prévia",
+      "Progress": "{done} de {total} arquivos",
+      "RenameFiles": "Renomear {count} arquivos",
+      "Running": "Renomeando...",
+      "SameIdentity": "Apenas maiúsculas/minúsculas ou espaços mudam: o álbum mantém a mesma identidade (favoritos, reproduções e coleções são mantidos).",
+      "SamplesTitle": "Antes e depois",
+      "Summary": "Este álbum tem {tracks} faixas em {total} arquivos.",
+      "TagHint": "Este texto vai inteiro para a tag Álbum, incluindo termos como (Deluxe Edition).",
+      "Unsupported": "Formatos que não podem ser editados: {count}"
+    },
+    "TrackCount": "Faixa | Faixas"
+  },
+  "ArtistCard": {
+    "TrackCount": "{count} faixa | {count} faixas"
+  },
+  "ArtistView": {
+    "RenameArtist": {
+      "Albums": "{count} álbuns",
+      "BackToName": "Voltar",
+      "Close": "Fechar",
+      "CollapseWarning": "Faixas em que o novo nome já está na mesma tag (os dois nomes se tornam um)",
+      "ConflictsWarning": "Conflitos de nome de arquivo (estes arquivos serão ignorados)",
+      "Done": "Artista renomeado em {count} arquivos",
+      "DonePartial": "Artista renomeado em {ok} arquivos, {failed} falharam",
+      "EditName": "Renomear artista",
+      "Error": "Não foi possível renomear o artista",
+      "Failed": "Arquivos que falharam (mantêm o nome antigo)",
+      "GoToArtist": "Ir para o artista",
+      "Merge": "\"{name}\" já existe ({count} faixas): os dois artistas serão mesclados",
+      "NewName": "Novo nome",
+      "NoAlbumArtist": "Arquivos sem tag de artista do álbum (nada é criado neles, mas o álbum pode mudar de hash)",
+      "NotWritable": "Arquivos sem permissão de escrita: {count}",
+      "Participant": "participante",
+      "Preview": "Prévia",
+      "Progress": "{done} de {total} arquivos",
+      "RenameFiles": "Renomear {count} arquivos",
+      "Running": "Renomeando...",
+      "SamplesTitle": "Antes e depois",
+      "Summary": "{tracks} faixas em {albums} álbuns têm este artista na tag de artista.",
+      "SummaryParticipant": "{count} delas são faixas de outros artistas em que ele apenas participa (o artista do álbum não é alterado).",
+      "SummaryTitle": "{count} faixas têm o artista apenas no título, como (feat. ...): o título e o nome do arquivo mudam.",
+      "SummaryRename": "{count} arquivos serão renomeados.",
+      "Unsupported": "Formatos que não podem ser editados: {count}"
+    },
+    "EditPhoto": "Editar foto",
+    "PhotoRefetched": "Foto automática restaurada",
+    "PhotoUpdated": "Foto do artista atualizada",
+    "RefetchPhoto": "Buscar foto automática novamente",
+    "RefetchPhotoConfirm": "Substituir a foto",
+    "RefetchPhotoWarning": "Isso substitui sua foto manual",
+    "UploadPhoto": "Enviar do computador",
+    "LoadMore": "Carregar mais",
+    "NoTracks": "Sem faixas",
+    "RepeatOptions": {
+      "All": "Repetir tudo",
+      "None": "Não repetir",
+      "One": "Repetir uma"
+    },
+    "ConfirmRemoveHero": "A imagem de capa será removida e a página voltará a exibir o fundo quadriculado",
+    "HeroRemoved": "Banner do artista removido",
+    "HeroUpdated": "Banner do artista atualizado",
+    "Options": "Opções",
+    "RemoveHero": "Remover",
+    "Reposition": "Reposicionar",
+    "RepositionHint": "Arraste a imagem para escolher o que fica visível. O enquadramento se adapta a outras larguras.",
+    "Save": "Salvar",
+    "TabEmpty": "Nada por aqui ainda",
+    "ThumbnailHint": "Arraste o quadrado para escolher a parte que vira a foto redonda",
+    "Tabs": {
+      "Albums": "Álbuns",
+      "Appearances": "Participações",
+      "Compilations": "Coletâneas",
+      "Lives": "Álbuns ao vivo",
+      "MostPlayed": "Faixas mais ouvidas",
+      "Singles": "EPs e Singles",
+      "Soundtracks": "Trilhas sonoras"
+    },
+    "Title": "Artista"
+  },
+  "AuthLogin": {
+    "Back": "Voltar",
+    "BackToSelection": "Voltar à seleção",
+    "ContinueAsGuest": "Ou continuar como convidado",
+    "EnterPassword": "Digite a senha",
+    "EnterUsername": "Digite o usuário",
+    "WelcomeBack": "Bem-vindo de volta"
+  },
+  "BottomBar": {
+    "Add": "Adicionar",
+    "AddToPlaylist": "Adicionar à playlist",
+    "GoToAlbum": "Ir para o álbum",
+    "VolumeLabel": "Volume em {percent} por cento",
+    "Favorite": "Favoritar",
+    "GoToNowPlaying": "Ir para Tocando agora",
+    "OpenNowPlaying": "Abrir Tocando agora",
+    "Next": "Próxima",
+    "Pause": "Pausar",
+    "PlaceholderArtist": "Bem-vindo ao MUSIX",
+    "PlaceholderTitle": "Olá!",
+    "Play": "Ouvir",
+    "Previous": "Anterior",
+    "RepeatOptions": {
+      "All": "Repetir tudo",
+      "None": "Não repetir",
+      "One": "Repetir uma"
+    },
+    "Shuffle": "Aleatório"
+  },
+  "Bubbles": {
+    "DropHere": "SOLTE AS FAIXAS AQUI"
+  },
+  "CardList": {
+    "SortBy": "Ordenar por",
+    "SortByOptions": {
+      "AlbumArtists": "Artista",
+      "CreatedDate": "Data de adição",
+      "Date": "Ano de lançamento",
+      "Duration": "Duração",
+      "LastPlayed": "Última reprodução",
+      "Name": "Nome",
+      "NoOfAlbums": "Nº de álbuns",
+      "PlayCount": "Reproduções",
+      "PlayDuration": "Tempo ouvido",
+      "Title": "Título",
+      "TrackCount": "Nº de faixas"
+    }
+  },
+  "ChartItem": {
+    "ArtistPlays": "{count} reproduções"
+  },
+  "ChartItemGroup": {
+    "FetchingData": "buscando dados...",
+    "NoDataFound": "Nenhum dado de {per} encontrado para este período"
+  },
+  "Charts": {
+    "ChartsDescription": "Seus principais artistas, álbuns e faixas",
+    "ChartsTitle": "Ranking"
+  },
+  "Common": {
+    "Activate": "Ativar",
+    "Album": "Álbum | Álbuns",
+    "AlbumArtist": "Artista do álbum",
+    "All": "Tudo",
+    "AppTitle": "MUSIX",
+    "Appearance": "Aparência",
+    "Appearances": "Participações",
+    "Artist": "Artista | Artistas",
+    "Ascending": "Crescente",
+    "Autodetect": "autodetectar",
+    "Backup": "Backup",
+    "Bitrate": "Taxa de bits",
+    "Change": "Alterar",
+    "Compilations": "Coletânea | Coletâneas",
+    "Configure": "Configurar",
+    "ConfirmPass": "Confirmar senha",
+    "Connect": "Conectar",
+    "Continue": "Continuar",
+    "Create": "Criar",
+    "CreateAccount": "Criar conta",
+    "DateAdded": "Data de adição",
+    "Default": "Padrão",
+    "Delete": "Excluir",
+    "Descending": "Decrescente",
+    "Details": "Detalhes",
+    "Disc": "Disco",
+    "Discography": "Discografia de {artist}",
+    "Disconnect": "Desconectar",
+    "Duration": "Duração",
+    "FileName": "Nome do arquivo",
+    "Finish": "Concluir",
+    "Folders": "Pastas",
+    "HiSpace": "Olá ",
+    "Image": "Imagem",
+    "LastPlayed": "Última reprodução",
+    "Library": "Biblioteca",
+    "LogIn": "Entrar",
+    "LogOut": "Sair",
+    "Lyrics": "Letras",
+    "Modify": "Modificar",
+    "New": "Novo",
+    "NoResults": "Sem resultados",
+    "NoSearchResults": "Não encontramos resultados para a sua busca.",
+    "NoTrackResults": "Nenhuma faixa encontrada",
+    "NoTracks": "Sem faixas",
+    "NotificationError": "Ocorreu um erro!",
+    "NotificationErrorWithArg": "Falha: {error}",
+    "NotificationFunnyError": "Algo inesperado aconteceu!",
+    "NowPlaying": "Tocando agora",
+    "Other": "Outro",
+    "Password": "Senha",
+    "Periods": {
+      "AllTime": "Todo o período",
+      "Month": "Mês | Meses",
+      "MonthShort": "mês",
+      "OnceShort": "uma vez",
+      "Week": "Semana | Semanas",
+      "Year": "Ano | Anos",
+      "YearShort": "ano"
+    },
+    "Pinned": "Fixado",
+    "Play": "Ouvir",
+    "PlayCount": "Reproduções",
+    "PlayDuration": "Tempo ouvido",
+    "Playlist": "Playlist",
+    "Playlists": "Playlists",
+    "Plugins": "Plugins",
+    "Recents": "Recentes",
+    "ReleaseDate": "Data de lançamento",
+    "FullScan": "Verificação completa",
+    "Saving": "Salvando",
+    "Search": "Buscar",
+    "SearchResults": "Resultados da busca",
+    "SeeAll": "Ver tudo",
+    "Settings": "Configurações",
+    "SimilarArtists": "Artistas semelhantes",
+    "Live": "Ao vivo",
+    "Singles": "EP e Singles",
+    "Soundtracks": "Trilhas sonoras",
+    "Title": "Título",
+    "TopResult": "Principal resultado",
+    "Track": "Faixa | Faixas",
+    "TrackCount": "{count} faixa | {count} faixas",
+    "Unknown": "Desconhecido",
+    "Update": "Atualizar",
+    "Username": "Usuário",
+    "added": "adicionado",
+    "album": "álbum | álbuns",
+    "artist": "artista | artistas",
+    "experimental": "experimental",
+    "new": "novo",
+    "removed": "removido",
+    "selected": "selecionado",
+    "top": "top",
+    "track": "faixa | faixas",
+    "update": "atualizar",
+    "upload": "enviar"
+  },
+  "CarMode": {
+    "CarActive": "Modo carro",
+    "Enter": "Modo carro",
+    "Exit": "Sair",
+    "Favorites": "Favoritas",
+    "MixPlayback": "Fila aleatória",
+    "Offline": "Offline",
+    "OneTapPlay": "Ouvir favoritas",
+    "Presets": "Atalhos rápidos",
+    "ReadyToPlay": "Toque em um atalho para ouvir",
+    "Shuffle": "Aleatório",
+    "SwipeHint": "Deslize a capa para trocar de faixa",
+    "Title": "Modo Carro"
+  },
+  "ConfirmModal": {
+    "Cancel": "Cancelar",
+    "Delete": "Excluir"
+  },
+  "Content": {
+    "SettingsDesc": "Personalize suas configurações e preferências"
+  },
+  "CrudPage": {
+    "CollectionName": "Nome da coleção",
+    "CollectionTitle": " Coleção",
+    "Create": "Criar",
+    "CreateNotification": "Nova coleção criada",
+    "DeleteButton": "Sim, excluir",
+    "DeleteDescription": "Tem certeza de que deseja excluir esta coleção?",
+    "DeleteNotification": "Coleção excluída",
+    "DeleteTitle": "Excluir",
+    "Description": "Descrição",
+    "NewTitle": "Nova",
+    "Update": "Atualizar",
+    "UpdateNotification": "Coleção atualizada",
+    "UpdateTitle": "Atualizar"
+  },
+  "DropDown": {
+    "SortByUppercase": "ORDENAR POR {title} {order}"
+  },
+  "Favorites": {
+    "Album": "Álbum"
+  },
+  "FavoritesCard": {
+    "FavoriteTracks": "Faixas favoritas",
+    "PlaylistUpper": "PLAYLIST"
+  },
+  "FeedPanel": {
+    "AlbumTracksCount": "{n} faixa | {n} faixas",
+    "DailyAlbumEyebrow": "Álbum recomendado do dia",
+    "MostPlayedAlbums": "Álbuns mais ouvidos",
+    "MostPlayedArtists": "Artistas mais ouvidos",
+    "NextSlide": "Próximo",
+    "NothingPlayed": "Nada tocado ainda.",
+    "PauseAlbum": "Pausar",
+    "PlayAlbum": "Ouvir álbum",
+    "PreviousSlide": "Anterior",
+    "RecentlyPlayed": "Tocadas recentemente",
+    "RecentlyAdded": "Adicionados recentemente",
+    "ViewHistory": "Ver histórico"
+  },
+  "FolderView": {
+    "FileCount": "Arquivo | Arquivos"
+  },
+  "HomeView": {
+    "ViewHistory": "VER HISTÓRICO",
+    "Browse": {
+      "BrowseList": {
+        "Albums": "Álbuns",
+        "Artists": "Artistas",
+        "FavAlbums": "Álbuns fav.",
+        "FavArtists": "Artistas fav.",
+        "FavTracks": "Faixas fav.",
+        "Favorites": "Favoritos",
+        "Folders": "Pastas",
+        "Playlists": "Playlists",
+        "Stats": "Estatísticas"
+      },
+      "Title": "Explorar biblioteca"
+    },
+    "Greetings": {
+      "afternoon": "Boa tarde, {name}",
+      "dawn": "Olá, madrugador",
+      "evening": "Boa noite, {name}",
+      "midnight": "Olá, coruja da madrugada",
+      "morning": "Bom dia, {name}"
+    },
+    "Title": "Início",
+    "title": "Início"
+  },
+  "QueueList": {
+    "RemoveGroup": "Remover da fila",
+    "RepeatGroup": "Repetir",
+    "RepeatTrack": "Repetir"
+  },
+  "ImageLoader": {
+    "NextPanel": "Próximo painel de capa",
+    "PrevPanel": "Painel de capa anterior"
+  },
+  "Languages": {
+    "en_US": "English (US)",
+    "pt_BR": "Português (Brasil)"
+  },
+  "LeftSidebar": {
+    "CollapseSidebar": "Recolher barra lateral",
+    "ExpandSidebar": "Expandir barra lateral",
+    "FileTypeBitrate": "tipo de arquivo • taxa de bits",
+    "NavItems": {
+      "Albums": "Álbuns",
+      "Artists": "Artistas",
+      "Favorites": "Favoritos",
+      "Folder": "Pastas",
+      "Home": "Início",
+      "Playlists": "Playlists",
+      "Search": "Buscar",
+      "Settings": "Configurações"
+    },
+    "SearchPlaceholder": "Buscar...",
+    "UpdateApp": "Atualizar",
+    "UpdateAppVersion": "Atualizar para v{version}"
+  },
+  "MasterFlag": {
+    "MasterAudioBitrate": "Taxa de bits de áudio Master - {bitrate} Kbps"
+  },
+  "Menus": {
+    "Album": {
+      "ConfirmEmbedCover": "Isso grava a capa nas tags de {count} arquivos de música",
+      "EmbedCover": "Salvar capa nos arquivos",
+      "EmbedCoverConfirm": "Gravar capa",
+      "MarkAsCompilation": "Marcar como coletânea",
+      "MarkAsEps": "Marcar como EPs e Singles",
+      "MarkAsLive": "Marcar como álbum ao vivo",
+      "MarkAsSoundtrack": "Marcar como trilha sonora",
+      "RemoveFromCompilation": "Remover de coletâneas",
+      "RemoveFromEps": "Remover de EPs e Singles",
+      "RemoveFromLive": "Remover de álbum ao vivo",
+      "RemoveFromSoundtrack": "Remover de trilha sonora"
+    },
+    "Artist": {
+      "OpenInFilesRoot": "Este artista não tem pasta própria: abrindo a pasta do primeiro álbum",
+      "PlayNext": "Tocar a seguir",
+      "Rename": "Renomear",
+      "ThisIsPlaylist": "Isto é {artist}",
+      "UpdateHero": "Atualizar banner do artista",
+      "UpdateThumbnail": "Atualizar miniatura do artista"
+    },
+    "Common": {
+      "AddToCollection": "Adicionar à coleção",
+      "AddToPlaylist": "Adicionar à playlist",
+      "AddToQueue": "Adicionar à fila",
+      "OpenInFiles": "Abrir em arquivos",
+      "Play": "Ouvir",
+      "PlayNext": "Tocar a seguir",
+      "RemoveFromCollection": "Remover item",
+      "RemoveFromPlaylist": "Remover de {name}",
+      "RemoveFromQueue": "Remover da fila",
+      "UpdateAlbumCover": "Atualizar capa do álbum"
+    },
+    "PlayList": {
+      "Delete": "Excluir",
+      "Pin": "Fixar",
+      "Rename": "Renomear",
+      "Unpin": "Desafixar"
+    },
+    "Queue": {
+      "AddQueueToPlaylist": "Adicionar fila à playlist",
+      "ArtistName": "Isto é {hash}",
+      "ClearQueue": "Limpar fila",
+      "FavoritesName": "Favoritos",
+      "PlaylistName": "{name} 2.0",
+      "SearchName": "Resultados de busca para {query}"
+    },
+    "Track": {
+      "Rename": "Renomear",
+      "RenameSave": "Salvar",
+      "RenameTitle": "Renomear faixa",
+      "Renamed": "Faixa renomeada",
+      "RenameError": "Não foi possível renomear a faixa",
+      "DeleteTrack": "Excluir faixa",
+      "GoToAlbum": "Ir para o álbum",
+      "GoToArtist": "Ir para o artista",
+      "GoToFolder": "Ir para a pasta"
+    },
+    "Utils": {
+      "NewCollection": "Nova coleção",
+      "NewPlaylist": "Nova playlist",
+      "SearchOn": "Buscar em"
+    }
+  },
+  "Modal": {
+    "DeletePlaylist": "Tem certeza de que deseja excluir permanentemente esta playlist?"
+  },
+  "Nav": {
+    "ResetClient": "Reiniciar cliente"
+  },
+  "NavTitles": {
+    "ArtistTracks": "Faixas do artista",
+    "NowPlaying": "Tocando agora",
+    "Settings": "Configurações"
+  },
+  "NewPlaylist": {
+    "CreateButton": "Criar",
+    "NameNotEmpty": "O nome da playlist não pode ficar vazio",
+    "NamePlaceholder": "Digite um nome...",
+    "PlaylistName": "Nome da playlist",
+    "Title": "Nova playlist"
+  },
+  "NowPlayingMobile": {
+    "Close": "Fechar Tocando agora",
+    "GoToSource": "Ir para a origem da reprodução",
+    "Options": "Mais opções",
+    "Tabs": {
+      "Lyrics": "Letras",
+      "Queue": "Fila"
+    },
+    "Timeline": "Avançar ou voltar"
+  },
+  "Onboarding": {
+    "CreateAccountDesc": "Esta conta será usada para gerenciar o servidor.",
+    "CreateAccountTitle": "Criar conta",
+    "ErrorPassDoNotMatch": "As senhas não coincidem",
+    "ErrorPassTooShort": "A senha deve ter pelo menos 8 caracteres",
+    "FilePicker": {
+      "Help": "Use (⌘/Ctrl ou Shift) + clique para selecionar várias pastas",
+      "Selected": "{sel} selecionado(s)",
+      "ThisFolderHelp": ". (esta pasta)"
+    },
+    "Finish": {
+      "ConfirmButton": "Clique no botão abaixo para continuar até sua biblioteca.",
+      "Processing": "O MUSIX está verificando suas pastas de música. Aguarde...",
+      "TitleAlmostDone": "Você está quase lá!",
+      "TitleDone": "Tudo pronto! 🎉"
+    },
+    "RootDirs": {
+      "AddFolders": "Adicionar pastas",
+      "ErrorSelectRootFolder": "Selecione uma pasta raiz",
+      "FolderSelected": "{n} pasta selecionada | {n} pastas selecionadas",
+      "FolderSelectedDesc": "Selecione a pasta para buscar músicas",
+      "HomeDir": "Pasta pessoal",
+      "HomeDirDesc": "Verificar todas as pastas em ",
+      "SpecificFolder": "Pasta específica",
+      "Title": "Configurar pastas de música",
+      "TitleDesc": "Onde o MUSIX deve procurar suas músicas?"
+    },
+    "Welcome": {
+      "GetStarted": "Começar",
+      "Tagline": "Clique no botão abaixo para criar sua conta",
+      "Title": "Bem-vindo ao"
+    }
+  },
+  "PlaylistView": {
+    "AllTracks": "Todas as faixas",
+    "EditPhoto": "Editar foto",
+    "LastUpdated": "Atualizado em {date}",
+    "PhotoUpdated": "Foto da playlist atualizada",
+    "RemovePhoto": "Remover foto",
+    "RenamePlaylist": "Renomear playlist",
+    "UploadPhoto": "Enviar foto"
+  },
+  "Profile": {
+    "AddUser": "Adicionar usuário",
+    "ConfirmPassword": "Confirmar senha",
+    "HiUser": "Olá, {user}",
+    "LangNotCurrentlySupported": "Idioma não suportado no momento",
+    "PasswordAction": "{action} senha",
+    "PasswordMismatch": "As senhas não coincidem",
+    "SelectLanguage": "Informe o idioma preferido",
+    "Username": "Usuário"
+  },
+  "ProfileDropdown": {
+    "HiUser": "Olá, {user}",
+    "QuickScan": "Verificação rápida"
+  },
+  "Requests": {
+    "Album": {
+      "AlbumNotCreatedYet": "Álbum ainda não criado!",
+      "CoverUpdated": "Capa do álbum atualizada",
+      "NoCoverFound": "Nenhuma capa encontrada para este álbum",
+      "CoverEmbedded": "Capa salva em {count} arquivos",
+      "CoverEmbeddedPartial": "Capa salva em {ok} arquivos, {failed} falharam",
+      "EmbedCoverError": "Não foi possível salvar a capa nos arquivos",
+      "TypeError": "Não foi possível alterar o tipo do álbum",
+      "TypeMarked": "Álbum marcado como {type}",
+      "TypeRemoved": "Marcação do álbum removida",
+      "UpdateAllCoversError": "Não foi possível iniciar a atualização de capas",
+      "UpdateCoverError": "Não foi possível atualizar a capa do álbum",
+      "UpdatingAllCovers": "Atualizando capas em segundo plano"
+    },
+    "Artists": {
+      "ArtistNotFound": "Artista não encontrado"
+    },
+    "Collections": {
+      "AddOrRemCollSuccess": "{payload} {command} à página",
+      "CollectionAlreadyPresent": "{payload} já está na coleção"
+    },
+    "Folders": {
+      "NotAllowed": "Esta pasta não faz parte das suas pastas de música",
+      "NotConfigured": "Abrir em arquivos não está configurado no servidor",
+      "NotFound": "Esta pasta não existe mais",
+      "NotMapped": "Esta pasta não está entre as pastas configuradas para Abrir em arquivos",
+      "OpenError": "Não foi possível abrir a pasta em Arquivos"
+    },
+    "Playlists": {
+      "AddedToPlaylist": "Adicionado a {name}",
+      "AlreadyExists": "Essa playlist já existe",
+      "BannerImageRemoved": "Imagem de banner removida",
+      "BannerImageRemovedError": "Não foi possível remover a imagem de banner",
+      "CreatedSuccesfully": "Playlist criada com sucesso!",
+      "Deleted": "Playlist excluída",
+      "ErrUnsupportedImage": "Falha: imagem não suportada",
+      "NotFound": "Playlist não encontrada",
+      "TrackAlreadyPresent": "A faixa já está na playlist",
+      "TrackRemoved": "Faixas removidas",
+      "TrackRemovedError": "Não foi possível remover as faixas",
+      "Updated": "Playlist atualizada!"
+    },
+    "RootDirs": {
+      "ErrorAdding": "Erro ao adicionar pastas raiz",
+      "ErrorRemoving": "Erro ao remover pastas raiz",
+      "ScanError": "Erro ao iniciar verificação",
+      "FullScanStarted": "Verificação completa iniciada",
+      "QuickScanStarted": "Verificação rápida iniciada",
+      "Success": "Pastas raiz configuradas"
+    }
+  },
+  "RightSidebar": {
+    "BackToQueue": "voltar para a fila",
+    "NoQueueDescription": "Quando você começar a ouvir músicas, elas aparecerão aqui.",
+    "NoQueueTitle": "Nenhuma música na fila",
+    "NowPlaying": "Tocando agora",
+    "Shuffle": "Aleatório",
+    "SimilarTracks": "Faixas semelhantes"
+  },
+  "RootDirsPrompt": {
+    "HomeDir": "Pasta pessoal",
+    "HomeDirInfo": "Verificar todas as pastas da sua pasta pessoal.",
+    "SpecificDir": "Pastas específicas",
+    "SpecificDirInfo": "Selecione as pastas para buscar músicas.",
+    "WhereToLook": "Onde você quer procurar músicas?"
+  },
+  "Search": {
+    "BackToQueue": "Voltar para a fila",
+    "GoToSearch": "Ir para a busca",
+    "NoResultsDescription": "Não encontramos resultados para a sua busca.",
+    "NoResultsTitle": "Sem resultados",
+    "NoTracksTitle": "Sem faixas",
+    "SearchPlaceholder": "Comece a digitar para buscar...",
+    "TopResult": "Principal resultado",
+    "top": "Top"
+  },
+  "SearchInput": {
+    "GoToSearch": "ir para a busca"
+  },
+  "SetRootDirs": {
+    "AddAllChecked": "Adicionar todas marcadas",
+    "NoSubFolders": "Nenhuma pasta aqui. Clique em \"Adicionar esta pasta\" abaixo para selecionar este local.",
+    "SelectThisFolder": "Adicionar esta pasta"
+  },
+  "Settings": {
+    "AndroidApp": {
+      "AutoConnect": "Alternar VPN e Bluetooth automaticamente",
+      "AutoConnectDesc": "Quando o endereço de casa parar de responder, o MUSIX ativa o Tailscale e, sem Wi-Fi, o Bluetooth. Funciona apenas com o MUSIX aberto ou tocando, exige o Tailscale instalado e conectado, só desativa uma VPN que o próprio MUSIX ativou e nunca desativa o Bluetooth.",
+      "Connections": "Conexões",
+      "UpdateAvailable": "Versão {version} disponível",
+      "UpdateCheck": "Verificar atualizações",
+      "UpdateChecking": "Verificando...",
+      "UpdateDownloading": "Baixando versão {version}: {progress}%",
+      "UpdateError": "Não foi possível atualizar: {message}",
+      "UpdateInstall": "Atualizar para {version}",
+      "UpdateLatest": "O MUSIX Android {version} está atualizado",
+      "UpdateNeedsPermission": "Permita que o MUSIX instale apps na tela que abriu, volte e toque em Atualizar novamente.",
+      "UpdateReady": "Download concluído. Confirme a instalação na tela que abriu.",
+      "UpdateTitle": "Atualizações do app",
+      "Down": "inacessível",
+      "HomeAddress": "Endereço de casa",
+      "InvalidHome": "Endereço de casa inválido",
+      "InvalidVpn": "Endereço da VPN inválido",
+      "NotSet": "não definido",
+      "Ok": "acessível",
+      "Placeholder": "http://endereco:porta",
+      "RequiredHome": "Informe o endereço de casa",
+      "Save": "Salvar",
+      "Saved": "Salvo",
+      "Testing": "Testando...",
+      "Test": "Testar agora",
+      "Title": "App Android",
+      "TitleIos": "App iPhone",
+      "IosVpn": "No iPhone, o MUSIX não consegue ativar a VPN. No app Tailscale, ative VPN On Demand (desligado no Wi-Fi de casa, ligado fora): o MUSIX testa os dois endereços e usa o que responder.",
+      "TitleDesc": "Endereços e conexão deste dispositivo. Eles ficam salvos apenas nele.",
+      "VpnAddress": "Endereço da VPN (Tailscale)"
+    },
+    "About": {
+      "AndroidApp": "App Android v{version}",
+      "AndroidSectionTitle": "Android app",
+      "AppVersionAndroid": "App Android v{version}",
+      "AppVersionDesktop": "App Desktop v{version}",
+      "AppVersionIos": "App iOS v{version}",
+      "CheckUpdates": "Verificar atualizações",
+      "CheckingUpdates": "Verificando atualizações...",
+      "DownloadingUpdate": "Baixando atualização ({progress}%)...",
+      "InstallUpdate": "Atualizar agora",
+      "IosApp": "App iPhone v{version}",
+      "IosSectionTitle": "iOS app",
+      "IosSideStoreNote": "Atualizações gerenciadas pelo SideStore",
+      "Origin": "Baseado no Swing Music (github.com/swingmx/swingmusic), AGPL-3.0, com modificações.",
+      "Title": "Sobre",
+      "UpToDate": "Você já está na versão mais recente",
+      "UpdateAvailable": "Nova versão v{version} disponível",
+      "UpdateError": "Não foi possível verificar atualizações",
+      "UpdateReady": "Pronto para instalar v{version}"
+    },
+    "Accounts": {
+      "Desc": "Entre no cliente móvel usando QR code",
+      "Title": "Contas"
+    },
+    "Audio": {
+      "CrossfadeDuration": {
+        "Description": "Duração do crossfade em segundos",
+        "Title": "Duração do crossfade"
+      },
+      "LegacyStreaming": {
+        "Description": "Ative se tiver problemas na reprodução",
+        "Title": "Usar streaming legado"
+      },
+      "Playback": "Reprodução",
+      "PlaybackDesc": "Configurações relacionadas à reprodução de áudio",
+      "StreamingQuality": {
+        "1024Flac": "Alta (1024kbps) (FLAC)",
+        "128": "128kbps",
+        "320": "320kbps",
+        "640Flac": "Média (640kbps) (FLAC)",
+        "96": "96kbps",
+        "Description": "Escolha a qualidade de streaming das músicas",
+        "Original": "Original",
+        "Title": "Qualidade de streaming"
+      },
+      "Title": "Áudio",
+      "UseCrossfade": {
+        "Description": "Diminui gradualmente a faixa atual enquanto aumenta a próxima",
+        "Title": "Ativar crossfade"
+      },
+      "UseSilence": {
+        "Description": "Pular automaticamente o silêncio entre as faixas",
+        "Title": "Remoção de silêncio"
+      }
+    },
+    "Backup": {
+      "BackupCount": "Você tem {count} backup(s) no diretório de backup.",
+      "BackupSuccess": "Backup criado",
+      "CollectionCount": "{count} coleção",
+      "FavoriteCount": "{count} favorito | {count} favoritos",
+      "PlaylistCount": "{count} playlist | {count} playlists",
+      "RestoreAllButton": "Restaurar tudo",
+      "RestoreBackup": "Restaurar backup",
+      "RestoreButton": "Restaurar",
+      "ScrobbleCount": "{count} scrobble | {count} scrobbles",
+      "Title": "Backup"
+    },
+    "Cancel": "Cancelar",
+    "ContextChildren": {
+      "ShowMode": "Mostrar submenus do clique direito ao"
+    },
+    "Experimental": "experimental",
+    "General": {
+      "AlbumInfoSettingsDesc": "Configurações relacionadas às informações dos álbuns",
+      "Albums": {
+        "CleanTitles": {
+          "Description": "Remover texto entre colchetes dos títulos e processá-lo separadamente quando possível",
+          "Title": "Limpar títulos de álbuns"
+        },
+        "MergeAlbum": {
+          "Description": "Todas as versões do mesmo álbum serão mescladas em um único álbum",
+          "Title": "Mesclar versões de álbuns"
+        },
+        "UpdateAllCovers": {
+          "Title": "Atualizar todas as capas",
+          "Description": "Recria todas as capas de álbuns a partir das imagens nas pastas e arte embutida. Executa em segundo plano.",
+          "Button": "Atualizar"
+        }
+      },
+      "ArtistSeparatorDesc": "Personalizar separadores de artistas",
+      "Artists": {
+        "ArticleAwareDesc": "Ignorar artigos (ex.: The, A, An) ao ordenar nomes de artistas",
+        "ArticleAwareTitle": "Ordenação ignorando artigos"
+      },
+      "ArtistsDesc": "Personalizar configurações de artistas",
+      "BackupMainDesc": "Faça backup e restaure os dados da sua biblioteca",
+      "Backups": {
+        "AutomaticBackups": {
+          "Description": "Fazer backup automático dos seus dados a cada 6 horas",
+          "Title": "Backups automáticos"
+        },
+        "BackupNow": {
+          "Description": "Diretório de backup: ~/musix.backup",
+          "Title": "Fazer backup agora"
+        }
+      },
+      "CircularArtist": {
+        "Description": "Desativar o gradiente padrão e usar uma imagem circular simples",
+        "Title": "Cabeçalho simples na página de artista"
+      },
+      "FolderListMode": {
+        "Title": "Exibir pastas em modo de lista"
+      },
+      "Language": {
+        "Desc": "Escolha o idioma da interface",
+        "Title": "Idioma"
+      },
+      "MainSettingsDescription": "Configurações para várias partes da interface.",
+      "NowPlaying": {
+        "FavoriteInline": {
+          "Description": "Mostrar o botão de favorito ao lado da duração da faixa",
+          "Title": "Mostrar ícone de favorito na linha"
+        },
+        "HighlightFavorite": {
+          "Description": "Sempre mostrar o botão de favorito em faixas favoritadas",
+          "Title": "Destacar faixas favoritas"
+        },
+        "OnTabTitle": {
+          "Description": "Substituir o título da aba pelas informações da faixa atual",
+          "Title": "Mostrar faixa atual no título da aba"
+        }
+      },
+      "RootDirs": {
+        "ConfigureRootDirs": "Configurar pastas raiz",
+        "EditRootDirs": "Editar pastas raiz",
+        "EnablePeriodicScans": "Ativar verificações periódicas",
+        "PeriodicScanInterval": "Intervalo de verificação periódica (minutos)",
+        "ShowPlaylistInFolders": {
+          "Description": "Navegar por playlists e favoritos na tela de pastas (voltado para o app móvel)",
+          "Title": "Mostrar playlists na visualização de pastas"
+        },
+        "UseWatchdog": "Monitorar pastas raiz por novas músicas"
+      },
+      "Separators": {
+        "AddAnother": "Adicionar outro...",
+        "Description": "Serão usados para separar artistas e artistas do álbum",
+        "Hint": "Digite um separador e pressione {enter} ou {comma} para adicionar.",
+        "Locked": "Sempre usado como separador",
+        "Title": "Separadores"
+      },
+      "Title": "Geral",
+      "TrackInfoSettingsDesc": "Configurações relacionadas às informações das faixas",
+      "Tracks": {
+        "HideRemaster": {
+          "Description": "Remover informações de remasterização dos títulos quando possível",
+          "Title": "Ocultar info de remasterização"
+        },
+        "ProcessFeatArtists": {
+          "Description": "Remover artistas convidados dos títulos e mesclá-los com os demais artistas",
+          "Title": "Artistas convidados (feat.)"
+        },
+        "RemoveProd": {
+          "Description": "Remover 'prod.' dos títulos das faixas",
+          "Title": "Ocultar 'prod.'"
+        }
+      }
+    },
+    "List": {
+      "RootNotConfigured": "Pastas raiz não configuradas. Use o botão \"Configurar\" acima"
+    },
+    "MasterFlag": {
+      "Show": "Selo Master"
+    },
+    "NowPlaying": {
+      "AlbumArt": "Mostrar capa do álbum na barra lateral esquerda",
+      "Description": "Configurações relacionadas à faixa atual",
+      "Title": "Tocando agora"
+    },
+    "NumberInput": {
+      "InvalidNumber": "Número inválido",
+      "UpdateFailed": "Falha ao atualizar",
+      "Updated": "Atualizado"
+    },
+    "Plugins": {
+      "Lyrics": {
+        "AutoDownload": {
+          "Description": "Buscar automaticamente online a letra da faixa em reprodução quando não houver uma local",
+          "Title": "Baixar letras automaticamente"
+        },
+        "FindMissing": {
+          "AbortedNetwork": "Interrompido: não foi possível conectar aos sites de letras",
+          "AllDone": "Todas as músicas já têm letras",
+          "Cancel": "Cancelar",
+          "Cancelled": "Interrompido antes do fim",
+          "Cancelling": "Cancelando...",
+          "Confirm": "Buscar letras para {count} músicas? Isso pode levar cerca de {minutes} min.",
+          "Description": "{missing} de {total} músicas não têm letra. Busca no LRCLIB e no Musixmatch e salva um .lrc ao lado de cada música.",
+          "DescriptionShort": "Busca no LRCLIB e no Musixmatch e salva um .lrc ao lado de cada música.",
+          "ErrorNetwork": "Não foi possível conectar aos sites de letras",
+          "ErrorWrite": "Não foi possível salvar o arquivo .lrc",
+          "Errors": "{count} erros",
+          "PluginOff": "Ative o plugin de letras primeiro",
+          "Progress": "{done} / {total} • {found} encontradas • {notfound} não encontradas",
+          "Start": "Iniciar",
+          "StartError": "Não foi possível buscar as letras ausentes",
+          "Summary": "{found} encontradas ({synced} sincronizadas), {notfound} não encontradas, {errors} erros",
+          "Title": "Buscar letras ausentes"
+        },
+        "OverrideLocal": {
+          "Description": "Baixar letras automaticamente mesmo quando houver letras não sincronizadas locais",
+          "Title": "Substituir letras não sincronizadas"
+        },
+        "ToggleLyrics": {
+          "Title": "Ativar plugin"
+        }
+      },
+      "LyricsDescription": "Busca e exibe letras da internet."
+    },
+    "Profile": {
+      "Desc": "Gerencie seu perfil e informações de login",
+      "Title": "Perfil"
+    },
+    "RootDirs": {
+      "Change": "Alterar suas pastas raiz",
+      "Current": "Pastas raiz atuais",
+      "Description": "Configurações relacionadas às suas pastas raiz",
+      "Title": "Pastas raiz"
+    },
+    "Save": "Salvar",
+    "ShowFolders": {
+      "As": "Mostrar pastas como"
+    }
+  },
+  "Stores": {
+    "Auth": {
+      "GuestUserAdded": "Usuário convidado adicionado com sucesso!",
+      "ProfileUpdated": "Perfil atualizado com sucesso!",
+      "UserAddedSucc": "Usuário adicionado com sucesso!",
+      "UserDeleted": "{user} excluído com sucesso!"
+    },
+    "Player": {
+      "AutoplayBlockedError": "Toque em qualquer lugar da página e tente novamente (reprodução automática bloqueada)",
+      "LoadErrorWithArg": "Não foi possível carregar: {queue}",
+      "PlayerErrorWithArg": "Erro no player: {msg}"
+    },
+    "Queue": {
+      "AddedTrack": "1 faixa adicionada à fila"
+    },
+    "Tracklist": {
+      "AddTrackToQueue": "{n} faixa adicionada à fila | {n} faixas adicionadas à fila"
+    }
+  },
+  "TrackItem": {
+    "AddToFavorites": "Adicionar aos favoritos",
+    "RemoveFromFavorites": "Remover dos favoritos",
+    "RemoveFromQueue": "Remover da fila"
+  },
+  "UsePlayFrom": {
+    "AlbumTracksNotFound": "Faixas do álbum não encontradas",
+    "ArtistTracksNotFound": "Faixas do artista não encontradas",
+    "FolderTracksNotFound": "Faixas da pasta não encontradas"
+  },
+  "Utils": {
+    "FormatTime": {
+      "Hour": "{hrs} h | {hrs} h",
+      "Minute": "{mnt} minuto | {mnt} minutos",
+      "Second": "{sec} segundo | {sec} segundos"
+    },
+    "PlayingFrom": {
+      "FavoriteTracks": "Faixas favoritas",
+      "NoSource": "👻 Sem origem",
+      "SearchFrom": "Busca por: \"{source}\""
+    }
+  },
+  "Views": {
+    "AlbumViews": {
+      "MoreFrom": "Mais de {art}",
+      "OtherVersions": "Outras versões",
+      "RelatedAlbums": "Álbuns relacionados"
+    },
+    "ArtistDiscography": {
+      "AllAlbums": "Todos os álbuns",
+      "Contributions": "Contribuições",
+      "NoContributions": "Sem contribuições",
+      "NoContributionsDesc": "Nenhuma contribuição de {type} encontrada para {artist}"
+    },
+    "FavCardScroller": {
+      "Desc": "Você tem {nelem} {type} favoritos",
+      "Title": "{item} favoritos"
+    },
+    "FavoriteTracks": {
+      "Description": "Você tem {n_tr} faixa favorita | Você tem {n_tr} faixas favoritas",
+      "Title": "Faixas favoritas"
+    },
+    "Favorites": {
+      "CountStats": "{tra} faixas • {alb} álbuns • {art} artistas",
+      "Description": "Adicione faixas, álbuns e artistas aos favoritos clicando no ícone de coração",
+      "NoFavoritesFound": "Nenhum favorito encontrado",
+      "Title": "Favoritos"
+    },
+    "FolderView": {
+      "FolderIsEmpty": "A pasta está vazia",
+      "NoIndexedTracks": "A pasta que você tentou acessar não tem faixas indexadas. Adicione músicas a ela e tente novamente",
+      "NoResultFound": "Nenhum resultado encontrado",
+      "NoTracksForQuery": "Nenhuma faixa ou pasta neste diretório correspondeu à busca: {query}"
+    },
+    "Header": {
+      "TotalAlbumAndArtists": "Você tem {tot} {what} na sua biblioteca"
+    },
+    "LyricView": {
+      "NoLyricsFoundFirst": "Você não tem",
+      "NoLyricsFoundSecond": "a letra desta música",
+      "Reason": {
+        "Instrumental": "Esta faixa é instrumental",
+        "Network": "Não foi possível conectar aos sites de letras",
+        "NotFound": "Nenhuma letra encontrada online",
+        "PluginOff": "Ative o plugin de letras em Configurações",
+        "WriteFailed": "Letra encontrada, mas não foi possível salvar o arquivo"
+      },
+      "SearchOnline": "Buscar online",
+      "Searching": "Buscando...",
+      "Unsynced": "não sincronizada"
+    },
+    "NotFound": {
+      "Error": "404! Página não encontrada!"
+    },
+    "PlaylistList": {
+      "AllPlaylists": "Todas as playlists",
+      "Description": "Você tem {n} playlists na sua biblioteca",
+      "NoItemDescription": "Você pode criar uma playlist clicando com o botão direito em uma faixa e selecionando \"Adicionar à playlist\"",
+      "NoPlaylistsFound": "Nenhuma playlist encontrada",
+      "OtherPlaylists": "Outras playlists",
+      "SearchPlaylist": "Buscar playlists",
+      "Title": "Playlists"
+    },
+    "PlaylistView": {
+      "AddMoreDesc": "Adicione faixas a esta playlist clicando com o botão direito em uma faixa e selecionando \"Adicionar à playlist\"",
+      "MoveError": "Não foi possível alterar a ordem das faixas",
+      "NoTracks": "Nenhuma faixa nesta playlist"
+    },
+    "SearchView": {
+      "NoResults": "Nenhum resultado em {page}",
+      "NoResultsDesc": "Os resultados aparecerão aqui",
+      "ResultsForQuery": "Os resultados para {query} aparecerão aqui",
+      "TypeToSearch": "Digite para buscar {what}",
+      "TypeToSearchTracks": "Digite para buscar faixas"
+    },
+    "Stats": {
+      "Description": "Suas estatísticas de reprodução da última semana",
+      "Title": "Estatísticas"
+    }
+  }
+}

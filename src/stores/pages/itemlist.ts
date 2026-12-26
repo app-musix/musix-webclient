@@ -48,12 +48,16 @@ const state = () => {
 
         canFetch.value = false
 
+        const routeName = router.currentRoute.value.name
+        const isArtists = routeName == Routes.ArtistList
+        const isSoundtracks = routeName == Routes.SoundtrackList
+        const baseUrl = isArtists ? paths.api.getall.artists : paths.api.getall.albums
+        const kindParam = isSoundtracks ? '&kind=soundtrack' : ''
+
         const res = await useAxios({
             url:
-                (router.currentRoute.value.name == Routes.AlbumList
-                    ? paths.api.getall.albums
-                    : paths.api.getall.artists) +
-                `?start=${start}&limit=${pageSize}&sortby=${sortby.value}&reverse=${reverse_string.value}`,
+                baseUrl +
+                `?start=${start}&limit=${pageSize}&sortby=${sortby.value}&reverse=${reverse_string.value}${kindParam}`,
             method: 'GET',
         })
 
@@ -113,6 +117,12 @@ export const useAlbumList = defineStore('albumlistpage', state, {
 })
 
 export const useArtistList = defineStore('artistlistpage', state, {
+    persist: {
+        afterRestore: afterRestore,
+    },
+})
+
+export const useSoundtrackList = defineStore('soundtracklistpage', state, {
     persist: {
         afterRestore: afterRestore,
     },

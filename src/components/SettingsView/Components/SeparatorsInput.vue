@@ -134,8 +134,9 @@ defineExpose({ save })
         user-select: none;
 
         &.new {
-            border-color: $blue;
-            background-color: rgba($blue, 0.25);
+            border-color: var(--color-neutral-500);
+            background-color: var(--color-neutral-700);
+            color: var(--color-neutral-white);
         }
 
         &.locked {

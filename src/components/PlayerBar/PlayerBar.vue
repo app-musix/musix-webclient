@@ -75,44 +75,46 @@
             >
                 <AddSvg />
             </button>
-            <div class="pb-info">
-                <div class="pb-name">
-                    <ExplicitIcon
-                        v-if="queue.currenttrack?.explicit"
-                        :key="queue.currenttrack.trackhash"
-                        class="explicit-icon"
-                    />
-                    <MasterFlag :key="queue.currenttrack?.trackhash" :bitrate="queue.currenttrack?.bitrate || 0" />
-                    <component
-                        :is="albumhash ? 'RouterLink' : 'span'"
-                        v-tooltip
-                        class="pb-title"
-                        :to="albumhash ? { name: Routes.album, params: { albumhash } } : undefined"
-                    >
-                        <TextLoader
-                            :text="queue.currenttrack?.title || $t('BottomBar.PlaceholderTitle')"
-                            :duration="1000"
-                            :fade-duration="1000"
-                            :direction="queue.direction"
+            <div class="pb-track-box">
+                <div class="pb-info">
+                    <div class="pb-name">
+                        <ExplicitIcon
+                            v-if="queue.currenttrack?.explicit"
+                            :key="queue.currenttrack.trackhash"
+                            class="explicit-icon"
                         />
-                    </component>
+                        <component
+                            :is="albumhash ? 'RouterLink' : 'span'"
+                            v-tooltip
+                            class="pb-title"
+                            :to="albumhash ? { name: Routes.album, params: { albumhash } } : undefined"
+                        >
+                            <TextLoader
+                                :text="queue.currenttrack?.title || $t('BottomBar.PlaceholderTitle')"
+                                :duration="1000"
+                                :fade-duration="1000"
+                                :direction="queue.direction"
+                            />
+                        </component>
+                    </div>
+                    <ArtistName
+                        :artists="queue.currenttrack?.artists || []"
+                        :albumartists="queue.currenttrack?.albumartists || $t('BottomBar.PlaceholderArtist')"
+                        class="pb-artists"
+                    />
                 </div>
-                <ArtistName
-                    :artists="queue.currenttrack?.artists || []"
-                    :albumartists="queue.currenttrack?.albumartists || $t('BottomBar.PlaceholderArtist')"
-                    class="pb-artists"
-                />
+                <button class="pb-artwork" :aria-label="$t('BottomBar.OpenNowPlaying')" @click="onArtworkClick">
+                    <ImageLoader
+                        :image="paths.images.thumb.small + queue.currenttrack?.image"
+                        :blurhash="queue.currenttrack.blurhash"
+                        :duration="1000"
+                        img-class="rounded-sm"
+                        :style="{ width: 'var(--playerbar-artwork-size)', aspectRatio: '1' }"
+                    />
+                    <span v-if="audioFormat" class="pb-format-tag" :title="audioFormatTooltip">{{ audioFormat }}</span>
+                    <span class="pb-badge"><ChevronSvg /></span>
+                </button>
             </div>
-            <button class="pb-artwork" :aria-label="$t('BottomBar.OpenNowPlaying')" @click="onArtworkClick">
-                <ImageLoader
-                    :image="paths.images.thumb.small + queue.currenttrack?.image"
-                    :blurhash="queue.currenttrack.blurhash"
-                    :duration="1000"
-                    img-class="rounded-sm"
-                    :style="{ width: 'var(--playerbar-artwork-size)', aspectRatio: '1' }"
-                />
-                <span class="pb-badge"><ChevronSvg /></span>
-            </button>
         </div>
     </div>
 </template>
@@ -139,14 +141,13 @@ import PauseSvg from '@/assets/icons/figma/pause.svg'
 import PlaySvg from '@/assets/icons/figma/play.svg'
 import PrevSvg from '@/assets/icons/figma/play-previous.svg'
 import QueueSvg from '@/assets/icons/figma/queue.svg'
-import RepeatOneSvg from '@/assets/icons/repeat-one.svg'
+import RepeatOneSvg from '@/assets/icons/figma/repeat-one.svg'
 import RepeatAllSvg from '@/assets/icons/figma/repeat.svg'
 import ShuffleSvg from '@/assets/icons/figma/shuffle.svg'
 import ArtistName from '@/components/shared/ArtistName.vue'
 import HeartSvg from '@/components/shared/HeartSvg.vue'
 import ImageLoader from '@/components/shared/ImageLoader.vue'
 import LyricsButton from '@/components/shared/LyricsButton.vue'
-import MasterFlag from '@/components/shared/MasterFlag.vue'
 import Spinner from '@/components/shared/Spinner.vue'
 import TextLoader from '@/components/shared/TextLoader.vue'
 import Progress from '@/components/LeftSidebar/NP/Progress.vue'
@@ -183,6 +184,21 @@ function openQueue() {
 const hasTrack = computed(() => !!queue.currenttrack?.trackhash)
 const albumhash = computed(() => queue.currenttrack?.albumhash)
 const addButton = ref<HTMLElement>()
+
+const audioFormat = computed(() => {
+    const track = queue.currenttrack
+    if (!track?.trackhash) return ''
+    const ext = track.filepath?.includes('.') ? track.filepath.split('.').pop() || '' : ''
+    const raw = (track.filetype || ext).replace(/^\./, '').split('/').pop() || ''
+    return raw.trim().toLowerCase()
+})
+
+const audioFormatTooltip = computed(() => {
+    if (!audioFormat.value) return ''
+    const format = audioFormat.value.toUpperCase()
+    const bitrate = queue.currenttrack?.bitrate
+    return bitrate ? `${format} • ${bitrate} kbps` : format
+})
 
 const repeatTitle = computed(() => {
     return settings.repeat == 'all'
@@ -234,7 +250,7 @@ function showAddMenu() {
     // paused: solid neutral/900; playing: the dynamic gradient on a layer behind the content that fades in (mixin)
     background-color: var(--playerbar-paused-bg);
     font-family: var(--playerbar-font);
-    z-index: 1;
+    z-index: 20;
     transition: --pb-track var(--playerbar-transition), --pb-loaded var(--playerbar-transition);
 
     @include playing-layer('.is-playing');
@@ -303,7 +319,7 @@ function showAddMenu() {
         align-items: center;
         flex: 1 1 0;
         gap: var(--playerbar-controls-gap);
-        min-width: min-content;
+        min-width: 0;
     }
 
     .pb-transport {
@@ -356,6 +372,8 @@ function showAddMenu() {
 
     // previous, next, shuffle and repeat: circles of 34 with the icon of 20 (the hover is the standard one)
     .pb-round {
+        display: grid;
+        place-items: center;
         width: var(--playerbar-control-size);
         height: var(--playerbar-control-size);
         border-radius: 400px;
@@ -368,6 +386,7 @@ function showAddMenu() {
         @include press;
 
         svg {
+            display: block;
             flex-shrink: 0;
             width: var(--playerbar-icon-size);
             height: var(--playerbar-icon-size);
@@ -389,9 +408,6 @@ function showAddMenu() {
         flex: 1 1 0;
         gap: var(--playerbar-row-gap);
         min-width: 0;
-        // it fills the room up to 780 (Penpot); the rest of the room stays inside `controls`, after it, so the actions and the
-        // song sit together at the right
-        max-width: var(--playerbar-timeline-max-width);
 
         #progress {
             --progress-track: var(--pb-track);
@@ -450,21 +466,16 @@ function showAddMenu() {
         align-items: center;
         justify-content: flex-end;
         flex-shrink: 0;
-        gap: var(--playerbar-actions-gap);
+        gap: var(--playerbar-row-gap);
 
-        // volume: the speaker (28), 8, the bar (94) and the room for the ball at 100%
-        .speaker-inline {
-            padding-right: var(--playerbar-volume-pad-right);
-        }
-
-        // the circle of the hover is as big as the one of the other buttons (34); the negative margin keeps the
-        // layout box of the Penpot (28 for the speaker and lyrics, 24 for the queue)
         button.speaker-icon,
         button.lyrics,
         button.queue-button {
+            display: grid;
+            place-items: center;
             width: var(--playerbar-control-size);
             height: var(--playerbar-control-size);
-            margin: calc((var(--playerbar-side-control-size) - var(--playerbar-control-size)) / 2);
+            margin: 0;
             border-radius: 400px;
             transition: background-color 0.2s ease-out;
 
@@ -475,6 +486,7 @@ function showAddMenu() {
             @include press;
 
             svg {
+                display: block;
                 width: var(--playerbar-icon-size);
                 height: var(--playerbar-icon-size);
             }
@@ -483,32 +495,24 @@ function showAddMenu() {
                 transform: scale(0.6);
             }
         }
-
-        button.queue-button {
-            display: grid;
-            place-items: center;
-            margin: calc((var(--playerbar-queue-size) - var(--playerbar-control-size)) / 2);
-        }
     }
 
     // ---- 3. the song ----
     .pb-track {
         display: flex;
         align-items: center;
-        flex: 0 1 auto;
-        gap: var(--playerbar-track-gap);
-        min-width: var(--playerbar-artwork-size);
+        flex: 0 0 auto;
+        gap: var(--playerbar-row-gap);
+        min-width: 0;
 
-        // favorite (box of 20) and add (box of 24): the circle of the hover is the one of the other buttons (34) and the
-        // negative margin keeps the layout box of the Penpot
         .heart-button,
         .add-button {
             display: grid;
             place-items: center;
             width: var(--playerbar-control-size);
             height: var(--playerbar-control-size);
-            margin: calc((var(--playerbar-icon-size) - var(--playerbar-control-size)) / 2);
-            aspect-ratio: auto;
+            margin: 0;
+            aspect-ratio: 1;
             border-radius: 400px;
             transition: background-color 0.2s ease-out;
 
@@ -519,36 +523,47 @@ function showAddMenu() {
             @include press;
 
             svg {
+                display: block;
                 width: var(--playerbar-icon-size);
                 height: var(--playerbar-icon-size);
             }
         }
 
-        .heart-button div svg {
+        .heart-button div {
+            display: grid;
+            place-items: center;
             width: var(--playerbar-icon-size);
             height: var(--playerbar-icon-size);
-        }
-
-        // the add of the Penpot is a vector of 20 x 20: the SVG of 24 at its natural size, in a box of 24
-        .add-button {
-            margin: calc((var(--playerbar-add-icon-size) - var(--playerbar-control-size)) / 2);
 
             svg {
-                width: var(--playerbar-add-icon-size);
-                height: var(--playerbar-add-icon-size);
-            }
-
-            &:active svg {
-                transform: scale(0.6);
+                display: block;
+                width: var(--playerbar-icon-size);
+                height: var(--playerbar-icon-size);
             }
         }
+
+        .add-button:active svg {
+            transform: scale(0.6);
+        }
+    }
+
+    .pb-track-box {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        width: 214px;
+        max-width: 214px;
+        flex: 0 0 214px;
+        min-width: 0;
+        margin-left: 4px;
     }
 
     .pb-info {
         display: flex;
         flex-direction: column;
         align-items: flex-end;
-        flex: 0 1 auto;
+        flex: 1 1 0;
         min-width: 0;
         overflow: hidden;
         text-align: right;
@@ -558,8 +573,8 @@ function showAddMenu() {
         display: flex;
         align-items: center;
         justify-content: flex-end;
-        gap: 12px;
-        max-width: 100%;
+        gap: 6px;
+        width: 100%;
         min-width: 0;
     }
 
@@ -570,6 +585,9 @@ function showAddMenu() {
 
     .pb-title {
         min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         color: var(--playerbar-title-color);
 
         .text-loader {
@@ -585,6 +603,9 @@ function showAddMenu() {
 
     .pb-artists {
         max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         color: var(--pb-artist);
         transition: color var(--playerbar-transition);
 
@@ -595,8 +616,7 @@ function showAddMenu() {
     }
 
     // the flags show up after the title has faded in, as in the old bar
-    .explicit-icon,
-    .master-flag {
+    .explicit-icon {
         flex-shrink: 0;
         opacity: 0;
         animation: pbFadeIn 0.5s ease-in-out forwards;
@@ -616,6 +636,7 @@ function showAddMenu() {
     // the thumbnail is a button: it opens the NowPlaying (node 12408:1358: the chevron on a circle of 24)
     .pb-artwork {
         position: relative;
+        flex-shrink: 0;
         width: var(--playerbar-artwork-size);
         height: var(--playerbar-artwork-size);
         border-radius: var(--playerbar-artwork-radius);
@@ -624,6 +645,23 @@ function showAddMenu() {
         .il-image,
         .blurhash-placeholder {
             border-radius: var(--playerbar-artwork-radius);
+        }
+
+        .pb-format-tag {
+            position: absolute;
+            left: 3px;
+            bottom: 3px;
+            z-index: 2;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            background: rgb(17 17 17 / 84%);
+            color: var(--color-neutral-100);
+            pointer-events: none;
         }
 
         .pb-badge {

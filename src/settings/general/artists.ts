@@ -8,8 +8,12 @@ import { useT } from '@/i18n'
 const { t } = useT()
 
 const separators = <Setting>{
-    title: t('Settings.General.Separators.Title'),
-    desc: t('Settings.General.Separators.Description'),
+    get title() {
+        return t('Settings.General.Separators.Title')
+    },
+    get desc() {
+        return t('Settings.General.Separators.Description')
+    },
     state: () => {
         const store = useSettingsStore()
 
@@ -36,8 +40,12 @@ const separators = <Setting>{
 }
 
 const articleAwareSorting = <Setting>{
-    title: t('Settings.General.Artists.ArticleAwareTitle'),
-    desc: t('Settings.General.Artists.ArticleAwareDesc'),
+    get title() {
+        return t('Settings.General.Artists.ArticleAwareTitle')
+    },
+    get desc() {
+        return t('Settings.General.Artists.ArticleAwareDesc')
+    },
     type: SettingType.binary,
     state: () => useSettingsStore().article_aware_sorting,
     action: () => useSettingsStore().toggleArticleAwareSorting(),

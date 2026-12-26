@@ -13,14 +13,28 @@
       <span class="footer-label">{{ label }}</span>
     </button>
     <SidePanelUser />
+    <button
+      v-if="appUpdate.hasUpdate"
+      v-wave
+      class="footer-item footer-update"
+      type="button"
+      :aria-label="updateTooltip"
+      :title="updateTooltip"
+      @click="handleUpdateClick"
+    >
+      <span class="footer-slot"><DownloadSvg /></span>
+      <span class="footer-label">{{ updateLabel }}</span>
+    </button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onMounted } from "vue";
 
+import DownloadSvg from "@/assets/icons/figma/download.svg";
 import SettingsSvg from "@/assets/icons/figma/settings.svg";
 import { useT } from "@/i18n";
+import useAppUpdate from "@/stores/appUpdate";
 import useModal from "@/stores/modal";
 import useSettings from "@/stores/settings";
 import SidePanelUser from "./SidePanelUser.vue";
@@ -28,9 +42,26 @@ import SidePanelUser from "./SidePanelUser.vue";
 const { t } = useT();
 const modal = useModal();
 const settings = useSettings();
+const appUpdate = useAppUpdate();
 
 // the same action as "Settings" in the user menu (ProfileDropdown): the settings modal
 const label = computed(() => t("Common.Settings"));
+const updateLabel = computed(() => t("LeftSidebar.UpdateApp"));
+const updateTooltip = computed(() =>
+  t("LeftSidebar.UpdateAppVersion", { version: appUpdate.availableVersion })
+);
+
+function handleUpdateClick() {
+  if (appUpdate.updateState.state === "needs_permission" || appUpdate.updateState.state === "error") {
+    modal.showSettingsModal();
+    return;
+  }
+  appUpdate.installUpdate();
+}
+
+onMounted(() => {
+  appUpdate.init();
+});
 </script>
 
 <style lang="scss">
@@ -88,7 +119,8 @@ const label = computed(() => t("Common.Settings"));
   }
 }
 
-.sidepanel-footer .footer-settings {
+.sidepanel-footer .footer-settings,
+.sidepanel-footer .footer-update {
   @include text('action-button-14px');
 
   // the icon is the SVG of 24 at its natural size (the glyph of 18 x 20); the slot is 24 open and 20 closed
@@ -98,8 +130,8 @@ const label = computed(() => t("Common.Settings"));
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: var(--sidepanel-footer-icon-slot);
-    height: var(--sidepanel-footer-icon-slot);
+    width: var(--sidepanel-icon-slot);
+    height: var(--sidepanel-icon-slot);
     transition:
       width var(--panel-toggle-transition),
       height var(--panel-toggle-transition);
@@ -113,8 +145,10 @@ const label = computed(() => t("Common.Settings"));
 }
 
 .l-sidebar.collapsed .sidepanel-footer {
-  .footer-settings {
+  .footer-settings,
+  .footer-update {
     height: var(--sidepanel-footer-settings-collapsed-height);
+    padding-inline: calc((36px - var(--sidepanel-icon-slot)) / 2);
 
     .footer-slot {
       width: var(--sidepanel-icon-slot);
@@ -130,7 +164,8 @@ const label = computed(() => t("Common.Settings"));
 @media (prefers-reduced-motion: reduce) {
   .sidepanel-footer .footer-item,
   .sidepanel-footer .footer-item .footer-label,
-  .sidepanel-footer .footer-settings .footer-slot {
+  .sidepanel-footer .footer-settings .footer-slot,
+  .sidepanel-footer .footer-update .footer-slot {
     transition: none;
   }
 }

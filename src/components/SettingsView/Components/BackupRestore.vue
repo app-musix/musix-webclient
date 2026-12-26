@@ -172,6 +172,13 @@ function getBackupStatsString(backup: Backup): string {
         position: absolute;
         right: -0.5rem;
         top: -2.75rem;
+        background-color: var(--color-neutral-white);
+        color: var(--color-background);
+        font-weight: 700;
+
+        &:hover {
+            background-color: var(--color-neutral-100);
+        }
     }
 
     .separator {

@@ -275,6 +275,13 @@ onMounted(async () => {
 
         > button.adduser {
             padding-right: $medium;
+            background-color: var(--color-neutral-white);
+            color: var(--color-background);
+            font-weight: 700;
+
+            &:hover {
+                background-color: var(--color-neutral-100);
+            }
         }
     }
 

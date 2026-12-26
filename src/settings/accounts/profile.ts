@@ -8,8 +8,12 @@ export default <SettingCategory>{
     groups: [
         {
             id: 'profile',
-            title: t('Settings.Profile.Title'),
-            desc: t('Settings.Profile.Desc'),
+            get title() {
+                return t('Settings.Profile.Title')
+            },
+            get desc() {
+                return t('Settings.Profile.Desc')
+            },
             settings: [
                 {
                     type: SettingType.profile,

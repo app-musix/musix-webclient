@@ -35,7 +35,8 @@ const optionsWithActive = computed(() => {
 <style lang="scss">
 .setting-select {
     display: flex;
-    background-color: $gray3;
+    background-color: var(--color-neutral-900);
+    border: var(--layout-panel-border);
 
     .option {
         font-weight: 500;
@@ -44,11 +45,13 @@ const optionsWithActive = computed(() => {
         user-select: none;
         min-width: 4rem;
         text-align: center;
-        transition: background-color 0.2s ease-out;
+        color: var(--color-neutral-300);
+        transition: background-color 0.2s ease-out, color 0.2s ease-out;
     }
 
     .option.active {
-        background-color: $darkestblue;
+        background-color: var(--color-neutral-700);
+        color: var(--color-neutral-white);
     }
 }
 </style>

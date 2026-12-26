@@ -10,16 +10,24 @@ const { t } = useT()
 const settings = useSettingsStore
 
 const clean_album_titles: Setting = {
-    title: t("Settings.General.Albums.CleanTitles.Title"),
-    desc: t("Settings.General.Albums.CleanTitles.Description"),
+    get title() {
+        return t("Settings.General.Albums.CleanTitles.Title")
+    },
+    get desc() {
+        return t("Settings.General.Albums.CleanTitles.Description")
+    },
     type: SettingType.binary,
     state: () => settings().clean_titles,
     action: () => settings().toggleCleanAlbumTitle(),
 }
 
 const merge_album_versions: Setting = {
-    title: t("Settings.General.Albums.MergeAlbum.Title"),
-    desc: t("Settings.General.Albums.MergeAlbum.Description"),
+    get title() {
+        return t("Settings.General.Albums.MergeAlbum.Title")
+    },
+    get desc() {
+        return t("Settings.General.Albums.MergeAlbum.Description")
+    },
     type: SettingType.binary,
     state: () => {
         const settings = useSettingsStore()
@@ -30,8 +38,12 @@ const merge_album_versions: Setting = {
 }
 
 const update_all_covers: Setting = {
-    title: t('Settings.General.Albums.UpdateAllCovers.Title'),
-    desc: t('Settings.General.Albums.UpdateAllCovers.Description'),
+    get title() {
+        return t('Settings.General.Albums.UpdateAllCovers.Title')
+    },
+    get desc() {
+        return t('Settings.General.Albums.UpdateAllCovers.Description')
+    },
     type: SettingType.button,
     state: null,
     button_text: () => t('Settings.General.Albums.UpdateAllCovers.Button'),

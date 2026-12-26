@@ -14,7 +14,10 @@ export default <SettingCategory>{
     show_if: loggedInUserIsAdmin,
     groups: [
         {
-            title: t("Settings.Accounts.Title"),
+            id: 'accounts',
+            get title() {
+                return t("Settings.Accounts.Title")
+            },
             icon: AvatarSvg,
             settings: [
                 {

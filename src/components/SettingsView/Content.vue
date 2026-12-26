@@ -8,22 +8,21 @@
     </GenericHeader>
     <GenericTabs
       :items="
-        settingGroups.map((g) => ({
-          title: g.title,
+        visibleCategories.map((g) => ({
+          title: categoryTitle(g),
           params: {
-            tab: g.title.toLowerCase(),
+            tab: categorySlug(g),
           },
         }))
       "
-      :active="(item) => item.title === currentTab?.title"
+      :active="(item) => item.params.tab === activeSlug"
       :route="Routes.settings"
     />
     <Group
       v-for="(group, index) in currentTab?.groups"
-      :key="index"
+      :key="group.id || index"
       :group="group"
     />
-    <About v-if="currentTab?.title === 'About'" />
     <Nav />
     <div class="version t-center">
       <b>MUSIX - v{{ settings.version }}</b>
@@ -36,11 +35,11 @@ import { computed } from "vue";
 import { Routes } from "@/router";
 import { useRoute } from "vue-router";
 
+import { SettingCategory } from "@/interfaces/settings";
 import settingGroups from "@/settings";
 import useSettings from "@/stores/settings";
 
 import Group from "./Group.vue";
-import About from "./About.vue";
 import Nav from "./Nav.vue";
 import GenericTabs from "@/components/shared/GenericTabs.vue";
 import GenericHeader from "@/components/shared/GenericHeader.vue";
@@ -48,9 +47,33 @@ import GenericHeader from "@/components/shared/GenericHeader.vue";
 const route = useRoute();
 const settings = useSettings();
 
+const visibleCategories = computed(() =>
+  settingGroups.filter((g) => (g.show_if ? g.show_if() : true))
+);
+
+function categorySlug(category: SettingCategory): string {
+  if (category.groups.some((g) => g.id === "folders")) return "library";
+  return (category.groups[0]?.id || category.title || "general").toLowerCase();
+}
+
+function categoryTitle(category: SettingCategory): string {
+  return category.title || category.groups[0]?.title || "";
+}
+
+const activeSlug = computed(() => {
+  const raw = (route.params.tab as string | undefined)?.toLowerCase();
+  if (!raw || raw === "appearance") return "general";
+  return raw;
+});
+
 const currentTab = computed(() => {
-  const tab = route.params.tab;
-  return settingGroups.find((group) => group.title.toLowerCase() === tab);
+  return (
+    visibleCategories.value.find(
+      (group) => categorySlug(group) === activeSlug.value
+    ) ??
+    visibleCategories.value.find((group) => categorySlug(group) === "general") ??
+    visibleCategories.value[0]
+  );
 });
 </script>
 

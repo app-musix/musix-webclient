@@ -7,8 +7,7 @@
             },
             { contexton: context_on },
         ]"
-        @click.prevent.stop="playThis"
-        @dblclick.prevent.stop="() => emit('playThis')"
+        @click="onTrackClick"
         @contextmenu.prevent="showMenu"
     >
         <div class="album-art">
@@ -21,7 +20,7 @@
             <HeartSvg :state="is_fav" :no_emit="true" @click.stop="() => addToFav(track.trackhash)" />
         </div>
         <div class="tags">
-            <div v-tooltip class="title" @click.prevent.stop="() => emit('playThis')">
+            <div v-tooltip class="title">
                 <span class="ellip"> {{ track.title }} </span>
             </div>
             <hr />
@@ -77,11 +76,9 @@ const emit = defineEmits<{
     (e: 'playThis'): void
 }>()
 
-const playThis = () => {
-    if (!props.isQueueTrack) {
-        return
-    }
-
+function onTrackClick(e: MouseEvent) {
+    const target = e.target as HTMLElement | null
+    if (target?.closest('a, button, .heart-button, .remove-track')) return
     emit('playThis')
 }
 
@@ -123,6 +120,7 @@ onBeforeUnmount(() => {
     grid-template-columns: min-content 1fr max-content max-content;
     align-items: center;
     padding: $small;
+    cursor: pointer;
     transition: background-color 0.2s ease-out;
     border-radius: 8px;
 

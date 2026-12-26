@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 
-import { DBSettings, contextChildrenShowMode } from '@/enums'
+import { DBSettings } from '@/enums'
+import { setAppLocale, SupportedLocale, useT } from '@/i18n'
 import { pluginSetActive, updatePluginSettings } from '@/requests/plugins'
 
 import { updateConfig } from '@/requests/settings'
@@ -8,17 +9,16 @@ import { usePlayer } from '@/stores/player'
 import { isMobile } from '../content-width'
 import useAxios from '@/requests/useAxios'
 import { paths } from '@/config'
-import { router } from '@/router'
 import { clamp, volumeToGain } from '@/utils/audio/volume'
 
 export default defineStore('settings', {
     state: () => ({
         version: '',
         public_key: '',
+        locale: (useT().locale.value as SupportedLocale) || ('pt_BR' as SupportedLocale),
         // the SidePanel of the desktop: collapsed to a strip of icons or not, kept between sessions. The header of the panel
         // toggles it.
         side_panel_collapsed: false,
-        contextChildrenShowMode: contextChildrenShowMode.hover,
         artist_top_tracks_count: 5,
         // repeat_all: true,
         // repeat_one: false,
@@ -35,7 +35,6 @@ export default defineStore('settings', {
         periodicInterval: 0,
         enableWatchDog: false,
 
-        folder_list_mode: false,
         // slider position, NOT an amplitude. see the `volume_gain` getter.
         volume: 1.0,
         mute: false,
@@ -46,11 +45,9 @@ export default defineStore('settings', {
         hide_remaster: true,
         merge_albums: false,
         separators: <string[]>[],
-        show_playlists_in_folders: false,
         article_aware_sorting: false,
 
         // client
-        useCircularArtistImg: true,
         nowPlayingTrackOnTabTitle: true,
         streaming_quality: 'original',
         streaming_container: 'mp3',
@@ -71,11 +68,13 @@ export default defineStore('settings', {
         // stats
         statsgroup: 'artists',
         statsperiod: 'week',
-        showInlineFavIcon: false,
-        _highlightFavoriteTracks: false,
 
     }),
     actions: {
+        setLocale(loc: SupportedLocale) {
+            this.locale = loc
+            setAppLocale(loc)
+        },
         mapDbSettings(settings: DBSettings) {
             this.version = settings.version
             this.public_key = settings.serverId ?? ""
@@ -86,7 +85,6 @@ export default defineStore('settings', {
             this.hide_remaster = settings.removeRemasterInfo
             this.merge_albums = settings.mergeAlbums
             this.separators = settings.artistSeparators
-            this.show_playlists_in_folders = settings.showPlaylistsInFolderView
             this.article_aware_sorting = settings.artistArticleAwareSorting
 
             this.enablePeriodicScans = settings.enablePeriodicScans
@@ -103,26 +101,9 @@ export default defineStore('settings', {
         setArtistSeparators(separators: string[]) {
             this.separators = separators
         },
-        // now playing 👇
-        toggleShowInlineFavIcon() {
-            this.showInlineFavIcon = !this.showInlineFavIcon
-        },
-        toggleHighlightFavoriteTracks() {
-            this._highlightFavoriteTracks = !this._highlightFavoriteTracks
-        },
         // side panel 👇
         toggleSidePanel() {
             this.side_panel_collapsed = !this.side_panel_collapsed
-        },
-        // context menu 👇
-        setContextChildrenShowMode(mode: contextChildrenShowMode) {
-            this.contextChildrenShowMode = mode
-        },
-        toggleContextChildrenShowMode() {
-            this.contextChildrenShowMode =
-                this.contextChildrenShowMode === contextChildrenShowMode.click
-                    ? contextChildrenShowMode.hover
-                    : contextChildrenShowMode.click
         },
         // repeat 👇
         // none -> all -> one -> none
@@ -141,10 +122,6 @@ export default defineStore('settings', {
         },
         setRootDirs(dirs: string[]) {
             this.root_dirs = dirs
-        },
-        // folders 👇
-        toggleFolderListMode() {
-            this.folder_list_mode = !this.folder_list_mode
         },
         toggleCleanTrackTitles() {
             this.clean_titles = !this.clean_titles
@@ -166,9 +143,6 @@ export default defineStore('settings', {
             const { setVolume, setMute } = usePlayer()
             setVolume(this.volume_gain)
             setMute(this.mute)
-        },
-        toggleUseCircularArtistImg() {
-            this.useCircularArtistImg = !this.useCircularArtistImg
         },
         toggleLyricsPlugin() {
             pluginSetActive('lyrics_finder', !this.use_lyrics_plugin).then(() => {
@@ -272,14 +246,6 @@ export default defineStore('settings', {
                 'article_aware_sorting'
             )
         },
-
-        async toggleShowPlaylistsInFolders() {
-            return await this.genericToggleSetting(
-                'showPlaylistsInFolderView',
-                !this.show_playlists_in_folders,
-                'show_playlists_in_folders'
-            )
-        },
         setStreamingQuality(quality: string) {
             this.streaming_quality = quality
         },
@@ -304,12 +270,6 @@ export default defineStore('settings', {
         // the grid of panels of the Figma: every width above the phone breakpoint (600px, same as the `min-width: 601px`
         // of assets/scss/Global/app-grid.scss). Up to 600px the app keeps the phone layout
         is_panel_layout: () => !isMobile.value,
-        highlightFavoriteTracks(): boolean {
-            return (
-                !router.currentRoute.value.name?.toString().toLowerCase().startsWith('favorite') &&
-                this._highlightFavoriteTracks
-            )
-        },
     },
     persist: {
         afterRestore: context => {

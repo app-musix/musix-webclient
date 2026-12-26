@@ -77,7 +77,6 @@
 </template>
 
 <script setup lang="ts">
-import useSettingsStore from '@/stores/settings'
 import { useElementSize } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
 import { Ref, computed, onMounted, ref } from 'vue'
@@ -98,7 +97,6 @@ import Info from './HeaderComponents/Info.vue'
 
 const image_width_px = 450
 const store = useArtistStore()
-const settings = useSettingsStore()
 
 const props = defineProps<{
     on_sidebar?: boolean
@@ -175,7 +173,7 @@ const { width } = useElementSize(artistheader)
 const gradientTransparentWidth = computed(() => Math.floor((image_width_px / (width.value || 1)) * 100))
 
 const isSmallPhone = computed(() => width.value <= 660)
-const useCircularImage = computed(() => !isSmallPhone.value && settings.useCircularArtistImg)
+const useCircularImage = computed(() => !isSmallPhone.value)
 
 const gradientDirection = computed(() => (isSmallPhone.value ? '210deg' : 'to left'))
 

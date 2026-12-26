@@ -48,11 +48,6 @@ export const FuseTrackOptions = {
   ],
 };
 
-export enum contextChildrenShowMode {
-  click = "click",
-  hover = "hover",
-}
-
 // rewrite the above as an object
 export const discographyAlbumTypes = {
   all: "all",
@@ -102,6 +97,5 @@ export interface DBSettings {
   plugins: Plugin[];
   version: string;
   serverId: string;
-  showPlaylistsInFolderView: boolean;
   artistArticleAwareSorting: boolean;
 }

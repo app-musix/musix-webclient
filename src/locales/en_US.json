@@ -318,9 +318,15 @@
     "PlaylistUpper": "PLAYLIST"
   },
   "FeedPanel": {
+    "AlbumTracksCount": "{n} track | {n} tracks",
+    "DailyAlbumEyebrow": "Daily recommended album",
     "MostPlayedAlbums": "Most played albums",
     "MostPlayedArtists": "Most played artists",
+    "NextSlide": "Next",
     "NothingPlayed": "Nothing played yet.",
+    "PauseAlbum": "Pause",
+    "PlayAlbum": "Play album",
+    "PreviousSlide": "Previous",
     "RecentlyPlayed": "Recently played",
     "RecentlyAdded": "Recently added",
     "ViewHistory": "View history"
@@ -363,6 +369,10 @@
     "NextPanel": "Next cover panel",
     "PrevPanel": "Previous cover panel"
   },
+  "Languages": {
+    "en_US": "English (US)",
+    "pt_BR": "Português (Brasil)"
+  },
   "LeftSidebar": {
     "CollapseSidebar": "Collapse sidebar",
     "ExpandSidebar": "Expand sidebar",
@@ -377,7 +387,9 @@
       "Search": "Search",
       "Settings": "Settings"
     },
-    "SearchPlaceholder": "Search..."
+    "SearchPlaceholder": "Search...",
+    "UpdateApp": "Update",
+    "UpdateAppVersion": "Update to v{version}"
   },
   "MasterFlag": {
     "MasterAudioBitrate": "Master audio bitrate - {bitrate} Kbps"
@@ -651,9 +663,23 @@
     },
     "About": {
       "AndroidApp": "Android app v{version}",
+      "AndroidSectionTitle": "Android app",
+      "AppVersionAndroid": "Android app v{version}",
+      "AppVersionDesktop": "Desktop app v{version}",
+      "AppVersionIos": "iOS app v{version}",
+      "CheckUpdates": "Check for updates",
+      "CheckingUpdates": "Checking for updates...",
+      "DownloadingUpdate": "Downloading update ({progress}%)...",
+      "InstallUpdate": "Update now",
       "IosApp": "iPhone app v{version}",
+      "IosSectionTitle": "iOS app",
+      "IosSideStoreNote": "Updates are managed via SideStore",
       "Origin": "Baseado no Swing Music (github.com/swingmx/swingmusic), AGPL-3.0, com modificações.",
-      "Title": "About"
+      "Title": "About",
+      "UpToDate": "You are up to date",
+      "UpdateAvailable": "Update v{version} available",
+      "UpdateError": "Could not check for updates",
+      "UpdateReady": "Ready to install v{version}"
     },
     "Accounts": {
       "Desc": "Login to the mobile client using QR code",
@@ -748,6 +774,10 @@
       "FolderListMode": {
         "Title": "Display folders in list mode"
       },
+      "Language": {
+        "Desc": "Choose the interface language",
+        "Title": "Language"
+      },
       "MainSettingsDescription": "Settings for various parts of the user interface.",
       "NowPlaying": {
         "FavoriteInline": {
@@ -764,6 +794,8 @@
         }
       },
       "RootDirs": {
+        "ConfigureRootDirs": "Configure root directories",
+        "EditRootDirs": "Edit root directories",
         "EnablePeriodicScans": "Enable periodic scans",
         "PeriodicScanInterval": "Periodic scan interval (minutes)",
         "ShowPlaylistInFolders": {
@@ -779,6 +811,7 @@
         "Locked": "Always used as a separator",
         "Title": "Separators"
       },
+      "Title": "General",
       "TrackInfoSettingsDesc": "Settings relating to track information",
       "Tracks": {
         "HideRemaster": {

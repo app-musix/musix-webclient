@@ -5,8 +5,12 @@ import { useT } from '@/i18n'
 const { t } = useT()
 
 const automatic_backups: Setting = {
-    title: t("Settings.General.Backups.AutomaticBackups.Title"),
-    desc: t("Settings.General.Backups.AutomaticBackups.Description"),
+    get title() {
+        return t("Settings.General.Backups.AutomaticBackups.Title")
+    },
+    get desc() {
+        return t("Settings.General.Backups.AutomaticBackups.Description")
+    },
     type: SettingType.binary,
     state: () => false,
     action: () => {},
@@ -14,8 +18,12 @@ const automatic_backups: Setting = {
 }
 
 const restore: Setting = {
-    title: t("Settings.General.Backups.BackupNow.Title"),
-    desc: t("Settings.General.Backups.BackupNow.Description"),
+    get title() {
+        return t("Settings.General.Backups.BackupNow.Title")
+    },
+    get desc() {
+        return t("Settings.General.Backups.BackupNow.Description")
+    },
     type: SettingType.backup,
     state: () => true,
     action: () => {},
