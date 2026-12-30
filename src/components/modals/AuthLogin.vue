@@ -254,12 +254,20 @@ onMounted(async () => {
             border-radius: 4rem;
             margin: 0 auto;
             height: 3rem;
-            background-color: $darkblue;
+            background-color: var(--color-neutral-white);
+            color: var(--color-background);
+            font-weight: 700;
             margin-top: 1rem;
-            transition: color 0.2s ease-out;
+            transition: background-color 0.2s ease-out, color 0.2s ease-out;
 
             &:hover {
-                color: #ffffff;
+                background-color: var(--color-neutral-100);
+                color: var(--color-background);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--color-neutral-white);
+                outline-offset: 2px;
             }
         }
 
