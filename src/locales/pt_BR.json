@@ -1,4 +1,17 @@
 {
+  "Connect": {
+    "Devices": "Dispositivos",
+    "PlayingOn": "Tocando em {name}",
+    "PlayHere": "Tocar aqui",
+    "ThisDevice": "Este aparelho",
+    "Rename": "Renomear aparelho",
+    "DeviceName": "Nome do aparelho",
+    "Save": "Salvar nome",
+    "Play": "Tocar",
+    "TransferTo": "Tocar em {name}",
+    "Reconnecting": "Reconectando",
+    "EnableAudio": "Ativar áudio neste aparelho"
+  },
   "Accounts": {
     "Admin": "Administrador",
     "AdminDesc": "Pode fazer tudo",

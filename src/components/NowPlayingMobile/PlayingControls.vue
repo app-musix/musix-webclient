@@ -52,6 +52,7 @@
             </div>
 
             <div class="pc-actions">
+                <ConnectPopover />
                 <Volume />
                 <div class="pc-options">
                     <button
@@ -74,6 +75,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import ConnectPopover from '@/components/PlayerBar/ConnectPopover.vue'
 
 import { useT } from '@/i18n'
 import { formatSeconds } from '@/utils'

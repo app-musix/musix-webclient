@@ -1,52 +1,52 @@
-interface EventData {
-    event: string
-    data: {
-        [key: string]: any
-    }
-    timestamp: number
-}
+type Callback = (data: any) => void
+type ConnectionStatus = 'connected' | 'reconnecting' | 'disconnected'
 
 class Events {
-    private worker: Worker
-    private events: { [event: string]: (data: any) => any } = {}
+    private worker = new Worker(new URL('/workers/sse-events.js', import.meta.url))
+    private callbacks = new Map<string, Set<Callback>>()
+    private statusCallbacks = new Set<(status: ConnectionStatus) => void>()
 
     constructor() {
-        console.log('Events constructor')
-        this.worker = new Worker(new URL('/workers/sse-events.js', import.meta.url))
-        this.worker.postMessage({
-            command: "connect",
-            options: {
-                maxReconnectAttempts: 10,
-                reconnectDelay: 1000,
-                maxReconnectDelay: 30000,
-            },
-        })
-
-        this.worker.onmessage = (event) => {
-            const { data } = event.data as { data: EventData }
-
-            if (!data) return
-
-            const eventType = data.event
-            const callback = this.events[eventType]
-            if (callback) {
-                callback(data.data)
+        this.worker.onmessage = ({ data: message }) => {
+            if (message.type === 'message' && message.data?.event) {
+                this.callbacks.get(message.data.event)?.forEach(callback => callback(message.data.data))
+            }
+            if (message.type === 'connection') {
+                const status = message.status === 'connected' ? 'connected'
+                    : ['disconnected', 'max_reconnect_attempts_reached'].includes(message.status) ? 'disconnected' : 'reconnecting'
+                this.statusCallbacks.forEach(callback => callback(status))
             }
         }
+        this.connect()
     }
 
-    async subscribe(eventName: string, callback: (data: any) => any) {
-        this.events[eventName] = callback
+    connect(queryParams?: Record<string, string>) {
+        this.worker.postMessage({
+            command: 'connect',
+            options: { queryParams, maxReconnectAttempts: 10, reconnectDelay: 1000, maxReconnectDelay: 30000 },
+        })
     }
 
-    unsubscribe(event: string, callback?: ((data: any) => any)) {
-        delete this.events[event]
+    reconnect(queryParams: Record<string, string>) {
+        this.worker.postMessage({
+            command: 'reconnect',
+            options: { queryParams, maxReconnectAttempts: 10, reconnectDelay: 1000, maxReconnectDelay: 30000 },
+        })
+    }
 
-        if (callback) {
-            callback(null)
-        }
+    subscribe(event: string, callback: Callback) {
+        if (!this.callbacks.has(event)) this.callbacks.set(event, new Set())
+        this.callbacks.get(event)!.add(callback)
+    }
+
+    unsubscribe(event: string, callback?: Callback) {
+        if (callback) this.callbacks.get(event)?.delete(callback)
+        else this.callbacks.delete(event)
+    }
+
+    onStatus(callback: (status: ConnectionStatus) => void) {
+        this.statusCallbacks.add(callback)
     }
 }
 
-const events = new Events()
-export default events
+export default new Events()

@@ -20,6 +20,7 @@ import {
 } from '@/interfaces'
 import track from '@/context_menus/track'
 import { useT } from '@/i18n'
+import { useConnectStore } from '@/stores/connect'
 
 const { t } = useT();
 
@@ -61,6 +62,12 @@ export default defineStore('tracklist', {
             }
         },
         setNewList(tracklist: Track[], group?: QueueGroup) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) {
+                connect.stageSelection(tracklist)
+                this.from = { name: connect.remoteState?.source_label || '' } as From
+                return
+            }
             this.repeatGroups = []
 
             if (this.tracklist !== tracklist) {
@@ -129,6 +136,11 @@ export default defineStore('tracklist', {
             return this.addTracks([track])
         },
         addTracks(tracks: Track[], group?: QueueGroup) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) {
+                void connect.command('add_to_queue', { trackhashes: tracks.map(t => t.trackhash) })
+                return
+            }
             this.insertAt(withGroup(tracks, group), this.tracklist.length)
 
             const Toast = useToast()
@@ -153,6 +165,8 @@ export default defineStore('tracklist', {
             this.tracklist = shuffle(this.tracklist)
         },
         removeByIndex(index: number) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('queue_remove_index', { index }); return }
             const { currentindex, nextindex, playing, play, moveForward, setCurrentIndex } = useQueue()
             const player = usePlayer()
 
@@ -193,6 +207,12 @@ export default defineStore('tracklist', {
          * of the track that is playing follows its track, and the next audio is loaded again.
          */
         moveTrack(from: number, to: number) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) {
+                void connect.command('queue_move', { from_index: from, to_index: to })
+                return
+            }
+            if (from < 0 || to < 0 || from >= this.tracklist.length || to >= this.tracklist.length) return
             const queue = useQueue()
 
             const [item] = this.tracklist.splice(from, 1)
@@ -242,12 +262,16 @@ export default defineStore('tracklist', {
             return start
         },
         toggleGroupRepeat(id: string) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('queue_group_repeat', { id }); return }
             this.repeatGroups = this.repeatGroups.includes(id)
                 ? this.repeatGroups.filter(g => g !== id)
                 : [...this.repeatGroups, id]
             usePlayer().clearNextAudio()
         },
         toggleTrackRepeat(index: number) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('queue_toggle_repeat', { index }); return }
             const track = this.tracklist[index]
 
             if (track) track.repeat = !track.repeat
@@ -255,6 +279,8 @@ export default defineStore('tracklist', {
         },
         /** Shuffles the tracks of the group among their own places; the song that is playing goes on. */
         shuffleGroup(id: string) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('queue_group_shuffle', { id }); return }
             const queue = useQueue()
             const places = this.groupIndexes(id)
 
@@ -270,6 +296,8 @@ export default defineStore('tracklist', {
         },
         /** Takes every track of the group out, but never the song that is playing: it stays in the queue. */
         removeGroup(id: string) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('queue_group_remove', { id }); return }
             const { currentindex } = useQueue()
 
             // from the last to the first, so the positions that are left do not move
@@ -282,6 +310,8 @@ export default defineStore('tracklist', {
         },
         /** The whole group goes to the slot `slot` (before the track that is there, 0 to the length of the queue). */
         moveGroup(id: string, slot: number) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('queue_group_move', { id, slot }); return }
             const queue = useQueue()
             const places = this.groupIndexes(id)
 
@@ -302,6 +332,11 @@ export default defineStore('tracklist', {
             usePlayer().clearNextAudio()
         },
         insertAfterCurrent(tracks: Track[], group?: QueueGroup) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) {
+                void connect.command('play_next', { trackhashes: tracks.map(t => t.trackhash) })
+                return
+            }
             const { currentindex } = useQueue()
 
             this.tracklist.splice(currentindex + 1, 0, ...withGroup(tracks, group))

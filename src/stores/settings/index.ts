@@ -10,6 +10,9 @@ import { isMobile } from '../content-width'
 import useAxios from '@/requests/useAxios'
 import { paths } from '@/config'
 import { clamp, volumeToGain } from '@/utils/audio/volume'
+import { useConnectStore } from '@/stores/connect'
+
+let remoteVolumeTimer: ReturnType<typeof setTimeout> | undefined
 
 export default defineStore('settings', {
     state: () => ({
@@ -108,6 +111,12 @@ export default defineStore('settings', {
         // repeat 👇
         // none -> all -> one -> none
         toggleRepeatMode() {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) {
+                const repeat = this.repeat === 'none' ? 1 : this.repeat === 'all' ? 2 : 0
+                void connect.command('set_repeat', { repeat })
+                return
+            }
             if (this.repeat == 'all') {
                 this.repeat = 'one'
             } else if (this.repeat == 'one') {
@@ -129,12 +138,20 @@ export default defineStore('settings', {
         // volume 👇
         // takes a slider position, 0 to 1
         setVolume(new_value: number) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) {
+                clearTimeout(remoteVolumeTimer)
+                remoteVolumeTimer = setTimeout(() => void connect.command('set_volume', { volume: clamp(new_value) }), 150)
+                return
+            }
             const { setVolume } = usePlayer()
 
             this.volume = clamp(new_value)
             setVolume(this.volume_gain)
         },
         toggleMute() {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('set_volume', { muted: !this.mute }); return }
             this.mute = !this.mute
             const { setMute } = usePlayer()
             setMute(this.mute)

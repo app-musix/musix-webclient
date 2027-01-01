@@ -1,4 +1,17 @@
 {
+  "Connect": {
+    "Devices": "Devices",
+    "PlayingOn": "Playing on {name}",
+    "PlayHere": "Play here",
+    "ThisDevice": "This device",
+    "Rename": "Rename device",
+    "DeviceName": "Device name",
+    "Save": "Save name",
+    "Play": "Play",
+    "TransferTo": "Play on {name}",
+    "Reconnecting": "Reconnecting",
+    "EnableAudio": "Enable audio on this device"
+  },
   "Accounts": {
     "Admin": "Admin",
     "AdminDesc": "Can do anything",
