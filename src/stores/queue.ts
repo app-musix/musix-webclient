@@ -12,6 +12,7 @@ import { NotifType, useToast } from './notification'
 import useTracklist from './queue/tracklist'
 import useSettings from './settings'
 import { useT } from '@/i18n'
+import { useConnectStore } from '@/stores/connect'
 
 const { t } = useT();
 
@@ -48,6 +49,11 @@ export default defineStore('Queue', {
         play(index: number = 0, manual = true) {
             const { tracklist } = useTracklist()
             if (tracklist.length === 0) return
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) {
+                void connect.command('play_tracks', { trackhashes: tracklist.map(t => t.trackhash), index })
+                return
+            }
 
             this.direction = index > this.currentindex ? 'up' : 'down'
 
@@ -62,6 +68,8 @@ export default defineStore('Queue', {
             focusCurrentInSidebar()
         },
         playPause() {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('play_pause'); return }
             if (audioSource.playingSource.src === '') {
                 const resume = this.resumeAt
                 this.resumeAt = 0
@@ -106,11 +114,15 @@ export default defineStore('Queue', {
         // the one place of the rule "Next does nothing on the last track when nothing repeats" (`hasNext`): the buttons, the keyboard
         // shortcut, the media keys and the lock screen all end here
         playNext() {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('next'); return }
             if (!this.hasNext) return
 
             this.play(this.nextindex)
         },
         playPrev() {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('prev'); return }
             const lyrics = useLyrics()
 
             if (audioSource.playingSource.currentTime > 3) {
@@ -126,6 +138,8 @@ export default defineStore('Queue', {
             this.currentindex = this.nextindex
         },
         seek(pos: number) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('seek', { position: Number(pos) }); return }
             const lyrics = useLyrics()
 
             try {
@@ -144,9 +158,12 @@ export default defineStore('Queue', {
 
             const player = usePlayer()
             player.clearMovingNextTimeout()
+            connect.schedulePublish()
         },
 
         playTrackNext(track: Track) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('play_next', { trackhashes: [track.trackhash] }); return }
             const Toast = useToast()
             const tracklist = useTracklist()
 
@@ -166,6 +183,8 @@ export default defineStore('Queue', {
          * Without a current song it is the same as `clearQueue`.
          */
         clearQueueKeepingCurrent() {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('queue_clear'); return }
             const store = useTracklist()
             const current = store.tracklist[this.currentindex]
 
@@ -180,6 +199,8 @@ export default defineStore('Queue', {
             usePlayer().clearNextAudio()
         },
         shuffleQueue() {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('shuffle'); return }
             const { shuffleList } = useTracklist()
             const { focusCurrentInSidebar } = useInterface()
 

@@ -50,6 +50,7 @@
 
         <!-- 2. actions: volume, lyrics and queue -->
         <div class="pb-actions">
+            <ConnectPopover />
             <Volume />
             <LyricsButton />
             <button class="queue-button" :title="$t('NowPlayingMobile.Tabs.Queue')" :aria-label="$t('NowPlayingMobile.Tabs.Queue')" @click="openQueue">
@@ -121,6 +122,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ConnectPopover from './ConnectPopover.vue'
 import { useRouter } from 'vue-router'
 
 import { paths } from '@/config'

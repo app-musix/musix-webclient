@@ -53,6 +53,7 @@ import { BalancerProvider } from 'vue-wrap-balancer'
 
 // @stores
 import useAuth from '@/stores/auth'
+import { useConnectStore } from '@/stores/connect'
 import { content_height, content_width, resizer_width, updateCardWidth } from '@/stores/content-width'
 import useLyrics from '@/stores/lyrics'
 import useModal from '@/stores/modal'
@@ -221,6 +222,7 @@ onMounted(async () => {
 
     if (res.status == 200) {
         auth.setUser(res.data)
+        useConnectStore().start()
     } else {
         return
     }

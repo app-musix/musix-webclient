@@ -20,6 +20,7 @@ import {
 } from '@/interfaces'
 import track from '@/context_menus/track'
 import { useT } from '@/i18n'
+import { useConnectStore } from '@/stores/connect'
 
 const { t } = useT();
 
@@ -129,6 +130,11 @@ export default defineStore('tracklist', {
             return this.addTracks([track])
         },
         addTracks(tracks: Track[], group?: QueueGroup) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) {
+                void connect.command('add_to_queue', { trackhashes: tracks.map(t => t.trackhash) })
+                return
+            }
             this.insertAt(withGroup(tracks, group), this.tracklist.length)
 
             const Toast = useToast()
@@ -153,6 +159,8 @@ export default defineStore('tracklist', {
             this.tracklist = shuffle(this.tracklist)
         },
         removeByIndex(index: number) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('queue_remove_index', { index }); return }
             const { currentindex, nextindex, playing, play, moveForward, setCurrentIndex } = useQueue()
             const player = usePlayer()
 
@@ -248,6 +256,8 @@ export default defineStore('tracklist', {
             usePlayer().clearNextAudio()
         },
         toggleTrackRepeat(index: number) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('queue_toggle_repeat', { index }); return }
             const track = this.tracklist[index]
 
             if (track) track.repeat = !track.repeat
@@ -302,6 +312,11 @@ export default defineStore('tracklist', {
             usePlayer().clearNextAudio()
         },
         insertAfterCurrent(tracks: Track[], group?: QueueGroup) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) {
+                void connect.command('play_next', { trackhashes: tracks.map(t => t.trackhash) })
+                return
+            }
             const { currentindex } = useQueue()
 
             this.tracklist.splice(currentindex + 1, 0, ...withGroup(tracks, group))

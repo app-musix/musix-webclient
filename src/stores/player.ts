@@ -14,6 +14,7 @@ import { getBaseUrl, paths } from '@/config'
 import updateMediaNotif from '@/helpers/mediaNotification'
 import { cancelCrossFade, crossFade } from '@/utils/audio/crossFade'
 import { useT } from '@/i18n'
+import { useConnectStore } from '@/stores/connect'
 
 const { t } = useT();
 
@@ -95,7 +96,12 @@ class AudioSource {
 
         if (this.requiredAPBlockBypass) this.applyAPBlockBypass()
 
-        await this.playingSource.play().catch(this.handlers.onPlaybackError)
+        try {
+            await this.playingSource.play()
+        } catch (error) {
+            this.handlers.onPlaybackError(error as Event)
+            return
+        }
         if ('mediaSession' in navigator) {
             navigator.mediaSession.playbackState = 'playing'
             navigator.mediaSession.setPositionState({
@@ -243,11 +249,8 @@ export const usePlayer = defineStore('player', () => {
     const handlePlayErrors = (e: Event | string) => {
         if (e instanceof DOMException) {
             if (e.name === 'NotAllowedError') {
-                queue.playPause()
-                return toast.showNotification(
-                    t('Stores.Player.AutoplayBlockedError'),
-                    NotifType.Error
-                )
+                useConnectStore().markAutoplayBlocked()
+                return
             }
 
             return toast.showNotification(t("Stores.Player.PlayerErrorWithArg", {msg: e.message}), NotifType.Error)
@@ -282,7 +285,7 @@ export const usePlayer = defineStore('player', () => {
     }
 
     const onAudioCanPlay = () => {
-        if (!queue.playing) {
+        if (!queue.playing || useConnectStore().isRemoteMode) {
             audioSource.pausePlayingSource()
             return
         }

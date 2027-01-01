@@ -5,6 +5,7 @@ let maxReconnectDelay = 30000
 let reconnectAttempts = 0
 let maxReconnectAttempts = 10
 let isConnected = false
+let queryParams = {}
 
 const is_dev = location.port === '5173'
 const protocol = location.protocol.replace(':', '')
@@ -18,7 +19,9 @@ function connect() {
     }
 
     try {
-        eventSource = new EventSource(sse_url, {
+        const url = new URL(sse_url)
+        Object.entries(queryParams).forEach(([key, value]) => url.searchParams.set(key, value))
+        eventSource = new EventSource(url.toString(), {
             withCredentials: true,
         })
         console.log('eventSource created')
@@ -147,6 +150,7 @@ onmessage = function (e) {
 
     switch (command) {
         case 'connect':
+            queryParams = options?.queryParams || {}
             if (options && options.maxReconnectAttempts !== undefined) {
                 maxReconnectAttempts = options.maxReconnectAttempts
             }
