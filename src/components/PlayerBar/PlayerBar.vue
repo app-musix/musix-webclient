@@ -48,14 +48,14 @@
             </div>
         </div>
 
-        <!-- 2. actions: volume, lyrics and queue -->
+        <!-- 2. actions: volume, lyrics, queue and devices -->
         <div class="pb-actions">
-            <ConnectPopover />
             <Volume />
             <LyricsButton />
             <button class="queue-button" :title="$t('NowPlayingMobile.Tabs.Queue')" :aria-label="$t('NowPlayingMobile.Tabs.Queue')" @click="openQueue">
                 <QueueSvg />
             </button>
+            <ConnectPopover />
         </div>
 
         <!-- 3. the song: favorite, add, the name and artists (right aligned) and the thumbnail, which opens the NowPlaying -->

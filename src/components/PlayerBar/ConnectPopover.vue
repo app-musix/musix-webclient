@@ -3,18 +3,12 @@
         <button v-if="connect.autoplayBlocked" class="unlock" type="button" @click="connect.resumeAfterBlock()">
             {{ $t('Connect.EnableAudio') }}
         </button>
-        <div v-if="connect.isRemoteMode" class="connect-remote">
-            <span class="connect-caption">{{ $t('Connect.PlayingOn', { name: connect.activeName }) }}</span>
-            <button class="connect-here" type="button" @click="connect.transfer(connect.me.device_id)">
-                {{ $t('Connect.PlayHere') }}
-            </button>
-        </div>
         <button
             ref="trigger" type="button" class="connect-trigger" :class="{ active: connect.isRemoteMode }"
-            :aria-label="$t('Connect.Devices')" :aria-expanded="open" :aria-controls="panelId"
-            :title="$t('Connect.Devices')" @click="toggle">
+            :aria-label="connect.isRemoteMode ? $t('Connect.PlayingOn', { name: connect.activeName }) : $t('Connect.Devices')"
+            :aria-expanded="open" :aria-controls="open ? panelId : undefined"
+            :title="connect.isRemoteMode ? $t('Connect.PlayingOn', { name: connect.activeName }) : $t('Connect.Devices')" @click="toggle">
             <DevicesIcon aria-hidden="true" />
-            <span v-if="connect.isRemoteMode" class="connect-dot" aria-hidden="true" />
         </button>
         <Teleport to="body">
         <section
@@ -23,10 +17,12 @@
             <h2>{{ $t('Connect.Devices') }}</h2>
             <p v-if="connect.connection !== 'connected'" role="status">{{ $t('Connect.Reconnecting') }}</p>
             <ul>
-                <li v-for="device in connect.devices" :key="device.device_id">
+                <li
+                    v-for="device in connect.devices" :key="device.device_id"
+                    :aria-current="device.device_id === connect.activeDeviceId ? 'true' : undefined">
                     <div class="device-row">
                         <PlayingIcon v-if="device.device_id === connect.activeDeviceId" class="playing-icon" aria-hidden="true" />
-                        <span class="device-name">
+                        <span class="device-name" :class="{ 'is-active': device.device_id === connect.activeDeviceId }">
                             {{ device.name }}
                             <small v-if="device.device_id === connect.me.device_id">{{ $t('Connect.ThisDevice') }}</small>
                         </span>
@@ -39,7 +35,7 @@
                             v-if="device.device_id !== connect.activeDeviceId" type="button" class="device-action"
                             :aria-label="$t('Connect.TransferTo', { name: device.name })"
                             @click="selectDevice(device.device_id)">
-                            <span>{{ $t('Connect.Play') }}</span>
+                            <PlayIcon aria-hidden="true" />
                         </button>
                     </div>
                 </li>
@@ -62,6 +58,7 @@ import DevicesIcon from '@/assets/icons/figma/devices.svg'
 import EditIcon from '@/assets/icons/figma/edit.svg'
 import CheckIcon from '@/assets/icons/figma/check.svg'
 import PlayingIcon from '@/assets/icons/figma/playing.svg'
+import PlayIcon from '@/assets/icons/figma/play.svg'
 import { useConnectStore } from '@/stores/connect'
 
 const connect = useConnectStore()
@@ -128,7 +125,7 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 .connect-control { position: relative; display: flex; align-items: center; gap: 6px; }
-.connect-trigger, .device-action, .connect-here, .unlock {
+.connect-trigger, .device-action, .unlock {
     border: 0;
     color: inherit;
     background: transparent;
@@ -147,18 +144,7 @@ onBeforeUnmount(() => {
     svg { width: var(--playerbar-icon-size); height: var(--playerbar-icon-size); }
     &.active { color: var(--nowplaying-playing-color); }
 }
-.connect-dot {
-    position: absolute;
-    right: 2px;
-    bottom: 2px;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--nowplaying-playing-color);
-}
-.connect-remote { display: flex; align-items: center; gap: 6px; color: var(--nowplaying-playing-color); }
-.connect-caption { @include text('paragraph-12px'); }
-.connect-here, .unlock {
+.unlock {
     color: var(--color-background);
     background: var(--color-neutral-white);
     border-radius: var(--menu-radius);
@@ -183,7 +169,13 @@ onBeforeUnmount(() => {
 }
 .device-row, .rename-form { display: flex; align-items: center; gap: 8px; }
 .device-row { min-height: 40px; }
-.device-name { flex: 1; overflow-wrap: anywhere; small { display: block; opacity: .75; } }
+.device-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    small { display: block; opacity: .75; }
+    &.is-active { color: var(--nowplaying-playing-color); }
+}
 .device-action { border-radius: var(--menu-radius); padding: 6px; display: grid; place-items: center; }
 .device-action svg, .playing-icon { width: 18px; height: 18px; }
 .playing-icon { color: var(--nowplaying-playing-color); }

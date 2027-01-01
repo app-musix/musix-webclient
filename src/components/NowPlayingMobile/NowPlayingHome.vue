@@ -1,5 +1,5 @@
 <template>
-    <div class="npm-home">
+    <div class="npm-home" :class="{ 'has-panel': hasPanel }">
         <!-- the cover is the only thing that changes its size: a square as wide as the screen, or as tall as the room
              left by the rest. It stays right under the source name and above the texts; the free room is under all of it -->
         <div class="npm-cover-box">
@@ -23,52 +23,55 @@
             </div>
         </div>
 
-        <div class="npm-info">
-            <div class="npm-text">
-                <span class="npm-title">{{ queue.currenttrack?.title || $t('BottomBar.PlaceholderTitle') }}</span>
-                <span class="npm-artist">
-                    <template v-if="artists.length">
-                        <template v-for="(artist, index) in artists" :key="index">
-                            <a :href="artistHref(artist.artisthash)" @click.prevent="openArtist(artist.artisthash)">{{ artist.name }}</a
-                            ><span v-if="index < artists.length - 1">, </span>
+        <div class="npm-details">
+            <div class="npm-info">
+                <div class="npm-text">
+                    <span class="npm-title">{{ queue.currenttrack?.title || $t('BottomBar.PlaceholderTitle') }}</span>
+                    <span class="npm-artist">
+                        <template v-if="artists.length">
+                            <template v-for="(artist, index) in artists" :key="index">
+                                <a :href="artistHref(artist.artisthash)" @click.prevent="openArtist(artist.artisthash)">{{ artist.name }}</a
+                                ><span v-if="index < artists.length - 1">, </span>
+                            </template>
                         </template>
-                    </template>
-                    <template v-else>{{ fallbackArtist }}</template>
-                </span>
+                        <template v-else>{{ fallbackArtist }}</template>
+                    </span>
+                </div>
+                <div class="npm-actions">
+                    <button
+                        class="npm-action"
+                        :class="{ favorited: queue.currenttrack?.is_favorite }"
+                        :title="$t('BottomBar.Favorite')"
+                        :aria-label="$t('BottomBar.Favorite')"
+                        :aria-pressed="!!queue.currenttrack?.is_favorite"
+                        :disabled="!hasTrack"
+                        @click="toggleFavorite"
+                    >
+                        <FavoriteSvg :class="{ 'icon-active': queue.currenttrack?.is_favorite }" />
+                    </button>
+                    <button
+                        ref="addButton"
+                        class="npm-action"
+                        :title="$t('BottomBar.Add')"
+                        :aria-label="$t('BottomBar.Add')"
+                        :disabled="!hasTrack"
+                        @click="showAddMenu"
+                    >
+                        <AddSvg />
+                    </button>
+                    <button
+                        ref="optionsButton"
+                        class="npm-action npm-options"
+                        :title="$t('NowPlayingMobile.Options')"
+                        :aria-label="$t('NowPlayingMobile.Options')"
+                        :disabled="!hasTrack"
+                        @click="showOptions"
+                    >
+                        <OptionsSvg />
+                    </button>
+                </div>
             </div>
-            <div class="npm-actions">
-                <button
-                    class="npm-action"
-                    :class="{ favorited: queue.currenttrack?.is_favorite }"
-                    :title="$t('BottomBar.Favorite')"
-                    :aria-label="$t('BottomBar.Favorite')"
-                    :aria-pressed="!!queue.currenttrack?.is_favorite"
-                    :disabled="!hasTrack"
-                    @click="toggleFavorite"
-                >
-                    <FavoriteSvg :class="{ 'icon-active': queue.currenttrack?.is_favorite }" />
-                </button>
-                <button
-                    ref="addButton"
-                    class="npm-action"
-                    :title="$t('BottomBar.Add')"
-                    :aria-label="$t('BottomBar.Add')"
-                    :disabled="!hasTrack"
-                    @click="showAddMenu"
-                >
-                    <AddSvg />
-                </button>
-                <button
-                    ref="optionsButton"
-                    class="npm-action npm-options"
-                    :title="$t('NowPlayingMobile.Options')"
-                    :aria-label="$t('NowPlayingMobile.Options')"
-                    :disabled="!hasTrack"
-                    @click="showOptions"
-                >
-                    <OptionsSvg />
-                </button>
-            </div>
+            <slot />
         </div>
     </div>
 </template>
@@ -88,6 +91,8 @@ import AddSvg from '@/assets/icons/figma/add.svg'
 import FavoriteSvg from '@/assets/icons/figma/favorite.svg'
 import OptionsSvg from '@/assets/icons/figma/options.svg'
 import ImageLoader from '@/components/shared/ImageLoader.vue'
+
+defineProps<{ hasPanel?: boolean }>()
 
 // The home tab of NowPlaying (Figma node 12294:355): the cover, the name and the artist of the song, and its favorite
 // and add buttons. Tokens --nowplaying-*.
@@ -158,6 +163,8 @@ function showOptions() {
     flex: 0 1 auto;
     gap: var(--nowplaying-gap);
     min-height: 0;
+
+    .npm-details { display: contents; }
 
     // a square box as wide as the screen; on a short screen it shrinks in height and the cover (a square that fits in it)
     // gets smaller, centered
@@ -278,6 +285,78 @@ function showOptions() {
     // the three dots are 12 wide in the layout (the icon box is 24): the negative margin keeps the 12
     .npm-options {
         margin: 0 calc((var(--nowplaying-options-width) - var(--nowplaying-actions-icon-size)) / 2);
+    }
+}
+
+@media (min-width: 601px) {
+    .npm-home {
+        display: grid;
+        grid-template-columns: minmax(0, min(48%, max(0px, calc(100dvh - 240px)))) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        align-items: center;
+        gap: var(--nowplaying-tab-gap);
+        flex: 1 1 0;
+        width: 100%;
+
+        .npm-cover-box {
+            width: 100%;
+            height: 100%;
+            aspect-ratio: auto;
+        }
+
+        .npm-details {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: var(--nowplaying-gap);
+            min-width: 0;
+            min-height: 0;
+            height: 100%;
+        }
+
+        &.has-panel .npm-details { justify-content: flex-start; }
+
+        .npm-info {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--nowplaying-gap);
+            min-width: 0;
+        }
+
+        .npm-text { max-width: 100%; }
+        .npm-title {
+            @include text('screen-title-48px');
+            font-size: clamp(1.5rem, 4vw, var(--text-screen-title-48px-size));
+            white-space: normal;
+            overflow-wrap: anywhere;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+        .npm-artist {
+            @include text('album-title-24px');
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .npm-panel {
+            display: flex;
+            flex: 1 1 0;
+            min-width: 0;
+            min-height: 0;
+        }
+    }
+}
+
+@media (min-width: 601px) and (max-height: 520px) {
+    .npm-home {
+        grid-template-columns: minmax(0, min(48%, max(0px, calc(100dvh - 150px)))) minmax(0, 1fr);
+        .npm-info { flex-direction: row; gap: 8px; }
+        .npm-text { flex: 1; }
+        .npm-title { font-size: 1.5rem; -webkit-line-clamp: 1; }
+        .npm-artist { @include text('paragraph-16px'); white-space: nowrap; }
+        .npm-actions { gap: 8px; padding: 0; }
+        .npm-details { gap: 6px; }
     }
 }
 </style>

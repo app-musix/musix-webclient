@@ -52,7 +52,6 @@
             </div>
 
             <div class="pc-actions">
-                <ConnectPopover />
                 <Volume />
                 <div class="pc-options">
                     <button
@@ -67,6 +66,7 @@
                     >
                         <component :is="item.icon" :class="item.tab" />
                     </button>
+                    <ConnectPopover />
                 </div>
             </div>
         </div>
