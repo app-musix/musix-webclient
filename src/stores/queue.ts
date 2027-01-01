@@ -49,6 +49,7 @@ export default defineStore('Queue', {
         play(index: number = 0, manual = true) {
             const { tracklist } = useTracklist()
             const connect = useConnectStore()
+            if (connect.handoffPending) return
             if (connect.isRemoteMode) {
                 const selection = connect.takeSelection()
                 if (selection) {
@@ -74,6 +75,7 @@ export default defineStore('Queue', {
         },
         playPause() {
             const connect = useConnectStore()
+            if (connect.handoffPending) return
             if (connect.isRemoteMode) { void connect.command('play_pause'); return }
             if (audioSource.playingSource.src === '') {
                 const resume = this.resumeAt
@@ -178,6 +180,7 @@ export default defineStore('Queue', {
             Toast.showNotification(t("Stores.Queue.AddedTrack"), NotifType.Success)
         },
         clearQueue() {
+            if (useConnectStore().isRemoteMode) return
             const store = useTracklist()
             store.clearList()
             this.currentindex = 0

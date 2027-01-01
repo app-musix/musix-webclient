@@ -285,7 +285,7 @@ export const usePlayer = defineStore('player', () => {
     }
 
     const onAudioCanPlay = () => {
-        if (!queue.playing || useConnectStore().isRemoteMode) {
+        if (!queue.playing || useConnectStore().isRemoteMode || useConnectStore().handoffPending) {
             audioSource.pausePlayingSource()
             return
         }

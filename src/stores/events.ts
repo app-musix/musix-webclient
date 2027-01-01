@@ -28,8 +28,10 @@ class Events {
     }
 
     reconnect(queryParams: Record<string, string>) {
-        this.worker.postMessage({ command: 'disconnect' })
-        this.connect(queryParams)
+        this.worker.postMessage({
+            command: 'reconnect',
+            options: { queryParams, maxReconnectAttempts: 10, reconnectDelay: 1000, maxReconnectDelay: 30000 },
+        })
     }
 
     subscribe(event: string, callback: Callback) {

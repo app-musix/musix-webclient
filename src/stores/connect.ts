@@ -8,7 +8,7 @@ import { audioSource, usePlayer } from '@/stores/player'
 import useQueue from '@/stores/queue'
 import useTracklist from '@/stores/queue/tracklist'
 import useSettings from '@/stores/settings'
-import { getDeviceIdentity, rotateDeviceIdentity, saveDeviceName } from '@/utils/deviceIdentity'
+import { connectionId, getDeviceIdentity, rotateDeviceIdentity, saveDeviceName } from '@/utils/deviceIdentity'
 import type { DeviceIdentity } from '@/utils/deviceIdentity'
 
 export interface Device extends DeviceIdentity {
@@ -57,6 +57,7 @@ export const useConnectStore = defineStore('connect', () => {
     const now = ref(Date.now() / 1000)
     const mirroringRemote = ref(false)
     const ready = ref(false)
+    const handoffPending = ref<string | null>(null)
     let applying = false
     let started = false
     let publishTimer: ReturnType<typeof setTimeout> | undefined
@@ -64,6 +65,9 @@ export const useConnectStore = defineStore('connect', () => {
     let lastRevision = -1
     let pendingMirror = 0
     let pendingSelection: Track[] | null = null
+    let publishing = false
+    let publishAgain = false
+    let playingBeforeHandoff = false
 
     const activeDeviceOnline = computed(() => devices.value.some(d => d.device_id === activeDeviceId.value))
     const isRemoteMode = computed(() => Boolean(activeDeviceId.value &&
@@ -97,19 +101,32 @@ export const useConnectStore = defineStore('connect', () => {
     }
 
     async function publish() {
-        if (!ready.value || applying || isRemoteMode.value || !useTracklist().tracklist.length) return
-        const queue = useQueue()
-        const claim = queue.playing && activeDeviceId.value !== me.value.device_id
-        if (!claim && activeDeviceId.value !== me.value.device_id) return
+        if (publishing) { publishAgain = true; return }
+        publishing = true
         try {
-            const { data } = await http.post<Snapshot>('/connect/state', {
-                ...snapshot(), from_device_id: me.value.device_id, claim_active: claim,
-                expected_revision: remoteState.value?.revision ?? 0,
-            })
-            receive(data)
-        } catch {
-            // Refresh the revision before the next checkpoint after a conflict.
-            try { receive((await http.get<Snapshot>('/connect/state')).data) } catch { /* Offline. */ }
+            let retries = 1
+            do {
+                publishAgain = false
+                if (!ready.value || applying || handoffPending.value || isRemoteMode.value || !useTracklist().tracklist.length) return
+                const claim = useQueue().playing && activeDeviceId.value === null
+                if (!claim && activeDeviceId.value !== me.value.device_id) return
+                try {
+                    const { data } = await http.post<Snapshot>('/connect/state', {
+                        ...snapshot(), from_device_id: me.value.device_id, claim_active: claim,
+                        expected_revision: remoteState.value?.revision ?? 0,
+                    })
+                    receive(data)
+                } catch (error) {
+                    if (axios.isAxiosError(error) && error.response?.status === 409 && retries-- > 0) {
+                        try {
+                            receive((await http.get<Snapshot>('/connect/state')).data)
+                            publishAgain = true
+                        } catch { /* Offline. */ }
+                    }
+                }
+            } while (publishAgain)
+        } finally {
+            publishing = false
         }
     }
 
@@ -173,6 +190,7 @@ export const useConnectStore = defineStore('connect', () => {
         if (state && state.revision < lastRevision) return
         devices.value = data.devices || []
         activeDeviceId.value = data.active_device_id
+        if (activeDeviceId.value !== me.value.device_id) handoffPending.value = null
         if (state) lastRevision = state.revision
         remoteState.value = state
         receivedAt.value = now.value = Date.now() / 1000
@@ -186,6 +204,7 @@ export const useConnectStore = defineStore('connect', () => {
             return
         }
         const hashes = JSON.stringify(state.trackhashes)
+        if (JSON.stringify(useTracklist().tracklist.map(t => t.trackhash)) !== hashes) mirroredHashes = ''
         mirror(state, data.tracks)
         if (data.tracks) mirroredHashes = hashes
         if (hashes !== mirroredHashes) {
@@ -244,7 +263,7 @@ export const useConnectStore = defineStore('connect', () => {
     }
 
     function applyCommand({ action, payload }: { action: Command; payload: any }) {
-        if (activeDeviceId.value !== me.value.device_id) return
+        if (activeDeviceId.value !== me.value.device_id || handoffPending.value) return
         const q = useQueue()
         const list = useTracklist()
         const settings = useSettings()
@@ -281,8 +300,22 @@ export const useConnectStore = defineStore('connect', () => {
     function start() {
         if (started) return
         started = true
-        events.onStatus(status => { connection.value = status })
-        events.subscribe('connect:init', data => { lastRevision = -1; receive(data) })
+        events.onStatus(status => {
+            connection.value = status
+            if (status !== 'connected' && activeDeviceId.value === me.value.device_id && useQueue().playing) {
+                local(() => {
+                    audioSource.pausePlayingSource()
+                    audioSource.standbySource.pause()
+                    usePlayer().clearNextAudio()
+                    useQueue().playing = false
+                })
+            }
+        })
+        events.subscribe('connect:init', data => {
+            lastRevision = -1
+            receive(data)
+            if (!handoffPending.value && activeDeviceId.value === me.value.device_id) schedulePublish()
+        })
         events.subscribe('connect:state', receive)
         events.subscribe('connect:devices', (list: Device[]) => { devices.value = list })
         events.subscribe('connect:transfer', applyTransfer)
@@ -290,12 +323,17 @@ export const useConnectStore = defineStore('connect', () => {
         events.subscribe('connect:collision', () => {
             ready.value = false
             me.value = rotateDeviceIdentity()
-            events.reconnect({ ...me.value })
+            events.reconnect({ ...me.value, connection_id: connectionId })
         })
-        events.subscribe('connect:pause_local', (data: { revision?: number }) => {
+        events.subscribe('connect:pause_local', (data: { revision?: number; handoff_id?: string }) => {
             if (typeof data.revision === 'number') {
                 if (data.revision < lastRevision) return
                 lastRevision = data.revision
+            }
+            if (data.handoff_id) {
+                if (activeDeviceId.value !== me.value.device_id) return
+                handoffPending.value = data.handoff_id
+                playingBeforeHandoff = useQueue().playing
             }
             clearTimeout(publishTimer)
             local(() => {
@@ -304,6 +342,17 @@ export const useConnectStore = defineStore('connect', () => {
                 usePlayer().clearNextAudio()
                 useQueue().playing = false
             })
+            if (data.handoff_id) {
+                void http.post<Snapshot>('/connect/pause_ack', {
+                    from_device_id: me.value.device_id, handoff_id: data.handoff_id,
+                }).then(({ data: snapshot }) => receive(snapshot)).catch(() => { /* The handoff will time out. */ })
+            }
+        })
+        events.subscribe('connect:handoff_cancel', (data: { handoff_id: string }) => {
+            if (handoffPending.value !== data.handoff_id) return
+            handoffPending.value = null
+            if (playingBeforeHandoff && activeDeviceId.value === me.value.device_id) useQueue().play(useQueue().currentindex)
+            schedulePublish()
         })
         const q = useQueue()
         const list = useTracklist()
@@ -317,7 +366,7 @@ export const useConnectStore = defineStore('connect', () => {
             }
         }, 250)
         setInterval(publish, 15000)
-        events.reconnect({ ...me.value })
+        events.reconnect({ ...me.value, connection_id: connectionId })
     }
 
     function rename(name: string) {
@@ -325,7 +374,7 @@ export const useConnectStore = defineStore('connect', () => {
         saveDeviceName(name)
         me.value = getDeviceIdentity()
         ready.value = false
-        events.reconnect({ ...me.value })
+        events.reconnect({ ...me.value, connection_id: connectionId })
     }
 
     function markAutoplayBlocked() {
@@ -341,6 +390,6 @@ export const useConnectStore = defineStore('connect', () => {
     }
 
     return { me, devices, activeDeviceId, remoteState, autoplayBlocked, connection, isRemoteMode,
-        activeName, remotePosition, mirroringRemote, ready, start, rename, transfer, command,
+        activeName, remotePosition, mirroringRemote, ready, handoffPending, start, rename, transfer, command,
         stageSelection, takeSelection, schedulePublish, markAutoplayBlocked, resumeAfterBlock }
 })

@@ -16,7 +16,10 @@
             <DevicesIcon aria-hidden="true" />
             <span v-if="connect.isRemoteMode" class="connect-dot" aria-hidden="true" />
         </button>
-        <section v-if="open" :id="panelId" class="connect-panel" role="dialog" :aria-label="$t('Connect.Devices')">
+        <Teleport to="body">
+        <section
+            v-if="open" :id="panelId" ref="panel" class="connect-panel" role="dialog"
+            :aria-label="$t('Connect.Devices')" :style="panelPosition" @keydown.esc.stop.prevent="close(true)">
             <h2>{{ $t('Connect.Devices') }}</h2>
             <p v-if="connect.connection !== 'connected'" role="status">{{ $t('Connect.Reconnecting') }}</p>
             <ul>
@@ -49,11 +52,12 @@
                 </button>
             </form>
         </section>
+        </Teleport>
     </div>
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import DevicesIcon from '@/assets/icons/figma/devices.svg'
 import EditIcon from '@/assets/icons/figma/edit.svg'
 import CheckIcon from '@/assets/icons/figma/check.svg'
@@ -63,6 +67,8 @@ import { useConnectStore } from '@/stores/connect'
 const connect = useConnectStore()
 const root = ref<HTMLElement | null>(null)
 const trigger = ref<HTMLButtonElement | null>(null)
+const panel = ref<HTMLElement | null>(null)
+const panelPosition = ref({ top: '8px', left: '8px' })
 const nameInput = ref<HTMLInputElement | null>(null)
 const open = ref(false)
 const editing = ref(false)
@@ -78,9 +84,19 @@ function toggle() {
     if (open.value) close(true)
     else {
         open.value = true
-        nextTick(() => root.value?.querySelector<HTMLElement>('.connect-panel button')?.focus())
+        nextTick(() => { positionPanel(); panel.value?.querySelector<HTMLElement>('button')?.focus() })
     }
 }
+function positionPanel() {
+    if (!open.value || !trigger.value || !panel.value) return
+    const anchor = trigger.value.getBoundingClientRect()
+    const box = panel.value.getBoundingClientRect()
+    const left = Math.max(8, Math.min(anchor.right - box.width, window.innerWidth - box.width - 8))
+    const above = anchor.top - box.height - 10
+    const top = Math.max(8, Math.min(above >= 8 ? above : anchor.bottom + 10, window.innerHeight - box.height - 8))
+    panelPosition.value = { left: `${left}px`, top: `${top}px` }
+}
+watch(() => [connect.devices.length, editing.value], () => nextTick(positionPanel))
 function editName() {
     editing.value = true
     name.value = connect.me.name
@@ -96,10 +112,18 @@ function selectDevice(id: string) {
     close(true)
 }
 function outside(event: PointerEvent) {
-    if (open.value && !root.value?.contains(event.target as Node)) close()
+    if (open.value && !root.value?.contains(event.target as Node) && !panel.value?.contains(event.target as Node)) close()
 }
-onMounted(() => document.addEventListener('pointerdown', outside))
-onBeforeUnmount(() => document.removeEventListener('pointerdown', outside))
+onMounted(() => {
+    document.addEventListener('pointerdown', outside)
+    window.addEventListener('resize', positionPanel)
+    window.addEventListener('scroll', positionPanel, true)
+})
+onBeforeUnmount(() => {
+    document.removeEventListener('pointerdown', outside)
+    window.removeEventListener('resize', positionPanel)
+    window.removeEventListener('scroll', positionPanel, true)
+})
 </script>
 
 <style scoped lang="scss">
@@ -142,11 +166,12 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside))
     &:hover { background: var(--color-neutral-100); }
 }
 .connect-panel {
-    position: absolute;
-    z-index: 30;
-    bottom: calc(100% + 10px);
-    right: 0;
-    width: min(300px, 85vw);
+    position: fixed;
+    z-index: 1000;
+    width: min(300px, calc(100vw - 16px));
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    box-sizing: border-box;
     padding: 16px;
     color: var(--color-neutral-white);
     background: var(--color-neutral-900);

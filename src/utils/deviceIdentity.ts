@@ -18,6 +18,9 @@ function randomId(): string {
     return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
 }
 
+// A document keeps this value through SSE reconnects, while cloned tabs get a new one.
+export const connectionId = randomId()
+
 function deviceId(): string {
     let id = localStorage.getItem(idKey)
     if (!id) {

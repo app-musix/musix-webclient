@@ -111,7 +111,7 @@ function scheduleReconnect() {
     }, reconnectDelay)
 }
 
-function disconnect() {
+function disconnect(notify = true) {
     if (reconnectTimer) {
         clearTimeout(reconnectTimer)
         reconnectTimer = null
@@ -126,11 +126,13 @@ function disconnect() {
     reconnectAttempts = 0
     reconnectDelay = 1000
 
-    postMessage({
-        type: 'connection',
-        status: 'disconnected',
-        timestamp: Date.now(),
-    })
+    if (notify) {
+        postMessage({
+            type: 'connection',
+            status: 'disconnected',
+            timestamp: Date.now(),
+        })
+    }
 }
 
 function getConnectionStatus() {
@@ -149,6 +151,13 @@ onmessage = function (e) {
     console.log('options', options)
 
     switch (command) {
+        case 'reconnect':
+            disconnect(false)
+            // The connection is replaced intentionally, so playback can continue.
+            // Continue with the same options as a new connection.
+            queryParams = options?.queryParams || {}
+            connect()
+            break
         case 'connect':
             queryParams = options?.queryParams || {}
             if (options && options.maxReconnectAttempts !== undefined) {
