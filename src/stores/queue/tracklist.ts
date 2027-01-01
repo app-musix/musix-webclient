@@ -62,6 +62,12 @@ export default defineStore('tracklist', {
             }
         },
         setNewList(tracklist: Track[], group?: QueueGroup) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) {
+                connect.stageSelection(tracklist)
+                this.from = { name: connect.remoteState?.source_label || '' } as From
+                return
+            }
             this.repeatGroups = []
 
             if (this.tracklist !== tracklist) {

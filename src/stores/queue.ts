@@ -48,12 +48,17 @@ export default defineStore('Queue', {
         },
         play(index: number = 0, manual = true) {
             const { tracklist } = useTracklist()
-            if (tracklist.length === 0) return
             const connect = useConnectStore()
             if (connect.isRemoteMode) {
-                void connect.command('play_tracks', { trackhashes: tracklist.map(t => t.trackhash), index })
+                const selection = connect.takeSelection()
+                if (selection) {
+                    if (selection.length) void connect.command('play_tracks', { trackhashes: selection.map(t => t.trackhash), index })
+                } else {
+                    void connect.command('queue_play_index', { index })
+                }
                 return
             }
+            if (tracklist.length === 0) return
 
             this.direction = index > this.currentindex ? 'up' : 'down'
 

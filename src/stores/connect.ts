@@ -63,6 +63,7 @@ export const useConnectStore = defineStore('connect', () => {
     let mirroredHashes = ''
     let lastRevision = -1
     let pendingMirror = 0
+    let pendingSelection: Track[] | null = null
 
     const activeDeviceOnline = computed(() => devices.value.some(d => d.device_id === activeDeviceId.value))
     const isRemoteMode = computed(() => Boolean(activeDeviceId.value &&
@@ -123,6 +124,16 @@ export const useConnectStore = defineStore('connect', () => {
         try {
             await http.post('/connect/command', { from_device_id: me.value.device_id, action, payload })
         } catch { /* A disconnected target is reflected by the next presence update. */ }
+    }
+
+    function stageSelection(tracks: Track[]) {
+        pendingSelection = tracks
+    }
+
+    function takeSelection() {
+        const selection = pendingSelection
+        pendingSelection = null
+        return selection
     }
 
     function orderedTracks(hashes: string[], tracks: Track[]): Track[] {
@@ -210,6 +221,7 @@ export const useConnectStore = defineStore('connect', () => {
             mirroringRemote.value = false
             autoplayBlocked.value = false
             list.tracklist = orderedTracks(state.trackhashes, data.tracks || [])
+            list.from = { name: state.source_label } as typeof list.from
             queue.currentindex = Math.min(state.current_index, Math.max(0, list.tracklist.length - 1))
             settings.setVolume(state.volume)
             settings.mute = state.muted
@@ -317,5 +329,5 @@ export const useConnectStore = defineStore('connect', () => {
 
     return { me, devices, activeDeviceId, remoteState, autoplayBlocked, connection, isRemoteMode,
         activeName, remotePosition, mirroringRemote, ready, start, rename, transfer, command,
-        schedulePublish, markAutoplayBlocked, resumeAfterBlock }
+        stageSelection, takeSelection, schedulePublish, markAutoplayBlocked, resumeAfterBlock }
 })

@@ -10,7 +10,7 @@
             </button>
         </div>
         <button
-ref="trigger" type="button" class="connect-trigger" :class="{ active: connect.isRemoteMode }"
+            ref="trigger" type="button" class="connect-trigger" :class="{ active: connect.isRemoteMode }"
             :aria-label="$t('Connect.Devices')" :aria-expanded="open" :aria-controls="panelId"
             :title="$t('Connect.Devices')" @click="toggle">
             <DevicesIcon aria-hidden="true" />
@@ -28,12 +28,12 @@ ref="trigger" type="button" class="connect-trigger" :class="{ active: connect.is
                             <small v-if="device.device_id === connect.me.device_id">{{ $t('Connect.ThisDevice') }}</small>
                         </span>
                         <button
-v-if="device.device_id === connect.me.device_id" type="button" class="device-action"
+                            v-if="device.device_id === connect.me.device_id" type="button" class="device-action"
                             :aria-label="$t('Connect.Rename')" @click="editName">
                             <EditIcon aria-hidden="true" />
                         </button>
                         <button
-v-if="device.device_id !== connect.activeDeviceId" type="button" class="device-action"
+                            v-if="device.device_id !== connect.activeDeviceId" type="button" class="device-action"
                             :aria-label="$t('Connect.TransferTo', { name: device.name })"
                             @click="selectDevice(device.device_id)">
                             <span>{{ $t('Connect.Play') }}</span>
