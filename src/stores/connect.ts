@@ -8,7 +8,7 @@ import { audioSource, usePlayer } from '@/stores/player'
 import useQueue from '@/stores/queue'
 import useTracklist from '@/stores/queue/tracklist'
 import useSettings from '@/stores/settings'
-import { getDeviceIdentity, saveDeviceName } from '@/utils/deviceIdentity'
+import { getDeviceIdentity, rotateDeviceIdentity, saveDeviceName } from '@/utils/deviceIdentity'
 import type { DeviceIdentity } from '@/utils/deviceIdentity'
 
 export interface Device extends DeviceIdentity {
@@ -41,7 +41,7 @@ interface Snapshot {
 
 type Command = 'play_pause' | 'play' | 'pause' | 'next' | 'prev' | 'seek' | 'set_volume' |
     'set_repeat' | 'shuffle' | 'play_tracks' | 'play_next' | 'add_to_queue' |
-    'queue_play_index' | 'queue_remove_index' | 'queue_toggle_repeat' | 'queue_clear'
+    'queue_play_index' | 'queue_remove_index' | 'queue_toggle_repeat' | 'queue_clear' | 'queue_move'
 
 const repeatModes = ['none', 'all', 'one'] as const
 const http = axios.create({ withCredentials: true })
@@ -104,7 +104,7 @@ export const useConnectStore = defineStore('connect', () => {
         try {
             const { data } = await http.post<Snapshot>('/connect/state', {
                 ...snapshot(), from_device_id: me.value.device_id, claim_active: claim,
-                expected_revision: remoteState.value?.revision,
+                expected_revision: remoteState.value?.revision ?? 0,
             })
             receive(data)
         } catch {
@@ -212,7 +212,9 @@ export const useConnectStore = defineStore('connect', () => {
 
     function applyTransfer(data: Snapshot) {
         const state = data.playback_state
-        if (!state) return
+        if (!state || state.revision < lastRevision || data.active_device_id !== me.value.device_id) return
+        lastRevision = state.revision
+        receive(data)
         const queue = useQueue()
         const list = useTracklist()
         const settings = useSettings()
@@ -242,6 +244,7 @@ export const useConnectStore = defineStore('connect', () => {
     }
 
     function applyCommand({ action, payload }: { action: Command; payload: any }) {
+        if (activeDeviceId.value !== me.value.device_id) return
         const q = useQueue()
         const list = useTracklist()
         const settings = useSettings()
@@ -268,6 +271,7 @@ export const useConnectStore = defineStore('connect', () => {
                 case 'queue_play_index': q.play(Number(payload.index) || 0); break
                 case 'queue_remove_index': list.removeByIndex(Number(payload.index)); break
                 case 'queue_toggle_repeat': list.toggleTrackRepeat(Number(payload.index)); break
+                case 'queue_move': list.moveTrack(payload.from_index, payload.to_index); break
                 case 'queue_clear': q.clearQueueKeepingCurrent(); break
             }
         })
@@ -283,7 +287,16 @@ export const useConnectStore = defineStore('connect', () => {
         events.subscribe('connect:devices', (list: Device[]) => { devices.value = list })
         events.subscribe('connect:transfer', applyTransfer)
         events.subscribe('connect:command', applyCommand)
-        events.subscribe('connect:pause_local', () => {
+        events.subscribe('connect:collision', () => {
+            ready.value = false
+            me.value = rotateDeviceIdentity()
+            events.reconnect({ ...me.value })
+        })
+        events.subscribe('connect:pause_local', (data: { revision?: number }) => {
+            if (typeof data.revision === 'number') {
+                if (data.revision < lastRevision) return
+                lastRevision = data.revision
+            }
             clearTimeout(publishTimer)
             local(() => {
                 audioSource.pausePlayingSource()

@@ -207,6 +207,12 @@ export default defineStore('tracklist', {
          * of the track that is playing follows its track, and the next audio is loaded again.
          */
         moveTrack(from: number, to: number) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) {
+                void connect.command('queue_move', { from_index: from, to_index: to })
+                return
+            }
+            if (from < 0 || to < 0 || from >= this.tracklist.length || to >= this.tracklist.length) return
             const queue = useQueue()
 
             const [item] = this.tracklist.splice(from, 1)

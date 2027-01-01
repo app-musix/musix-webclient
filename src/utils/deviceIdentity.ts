@@ -13,14 +13,24 @@ const suffix = import.meta.env.DEV ? (readDevQueryParam('shell') || '') : ''
 const idKey = 'musix_device_id' + (suffix ? ':' + suffix : '')
 const nameKey = 'musix_device_name' + (suffix ? ':' + suffix : '')
 
+function randomId(): string {
+    const bytes = crypto.getRandomValues(new Uint8Array(16))
+    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+}
+
 function deviceId(): string {
     let id = localStorage.getItem(idKey)
     if (!id) {
-        const bytes = crypto.getRandomValues(new Uint8Array(16))
-        id = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+        id = randomId()
         localStorage.setItem(idKey, id)
     }
-    return id
+    const tabKey = idKey + ':tab'
+    let tabId = sessionStorage.getItem(tabKey)
+    if (!tabId) {
+        tabId = 'primary'
+        sessionStorage.setItem(tabKey, tabId)
+    }
+    return tabId === 'primary' ? id : id + ':' + tabId
 }
 
 function defaultDevice(): Omit<DeviceIdentity, 'device_id'> {
@@ -46,4 +56,10 @@ export function getDeviceIdentity(): DeviceIdentity {
 
 export function saveDeviceName(name: string) {
     localStorage.setItem(nameKey, name.trim().slice(0, 80))
+}
+
+export function rotateDeviceIdentity(): DeviceIdentity {
+    // Duplicated tabs can inherit sessionStorage. The server rejects the duplicate stream.
+    sessionStorage.setItem(idKey + ':tab', randomId())
+    return getDeviceIdentity()
 }
