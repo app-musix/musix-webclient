@@ -359,12 +359,12 @@ export const useConnectStore = defineStore('connect', () => {
             me.value = rotateDeviceIdentity()
             events.reconnect({ ...me.value, connection_id: connectionId })
         })
-        events.subscribe('connect:pause_local', (data: { revision?: number; handoff_id?: string }) => {
+        events.subscribe('connect:pause_local', (data: { revision?: number; handoff_id?: string; ack_token?: string }) => {
             if (typeof data.revision === 'number') {
                 if (data.revision < lastRevision) return
                 lastRevision = data.revision
             }
-            if (data.handoff_id) {
+            if (data.handoff_id && data.ack_token) {
                 if (activeDeviceId.value !== me.value.device_id) return
                 handoffPending.value = data.handoff_id
                 playingBeforeHandoff = useQueue().playing
@@ -379,9 +379,9 @@ export const useConnectStore = defineStore('connect', () => {
                 usePlayer().clearNextAudio()
                 useQueue().playing = false
             })
-            if (data.handoff_id) {
+            if (data.handoff_id && data.ack_token) {
                 void http.post<Snapshot>('/connect/pause_ack', {
-                    from_device_id: me.value.device_id, handoff_id: data.handoff_id, snapshot: handoffSnapshot,
+                    from_device_id: me.value.device_id, handoff_id: data.handoff_id, ack_token: data.ack_token, snapshot: handoffSnapshot,
                 }).then(({ data: snapshot }) => receive(snapshot)).catch(() => { /* The handoff will time out. */ })
             }
         })
