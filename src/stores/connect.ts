@@ -2,7 +2,7 @@ import axios from 'axios'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 
-import type { Track } from '@/interfaces'
+import type { QueueGroup, QueueItem, Track } from '@/interfaces'
 import events from '@/stores/events'
 import { audioSource, usePlayer } from '@/stores/player'
 import useQueue from '@/stores/queue'
@@ -27,6 +27,10 @@ export interface Playback {
     volume: number
     muted: boolean
     repeat: number
+    repeat_indices: number[]
+    groups: Record<string, QueueGroup>
+    track_groups: (string | null)[]
+    repeat_groups: string[]
     revision: number
 }
 
@@ -35,13 +39,15 @@ interface Snapshot {
     active_device_id: string | null
     playback_state: Playback | null
     server_time: number
+    handoff_id: string | null
     tracks?: Track[]
     play?: boolean
 }
 
 type Command = 'play_pause' | 'play' | 'pause' | 'next' | 'prev' | 'seek' | 'set_volume' |
     'set_repeat' | 'shuffle' | 'play_tracks' | 'play_next' | 'add_to_queue' |
-    'queue_play_index' | 'queue_remove_index' | 'queue_toggle_repeat' | 'queue_clear' | 'queue_move'
+    'queue_play_index' | 'queue_remove_index' | 'queue_toggle_repeat' | 'queue_clear' | 'queue_move' |
+    'queue_group_repeat' | 'queue_group_shuffle' | 'queue_group_remove' | 'queue_group_move'
 
 const repeatModes = ['none', 'all', 'one'] as const
 const http = axios.create({ withCredentials: true })
@@ -90,6 +96,8 @@ export const useConnectStore = defineStore('connect', () => {
         const list = useTracklist()
         const settings = useSettings()
         const from = list.from as { name?: string; artistname?: string; type?: string }
+        const groups: Record<string, QueueGroup> = {}
+        for (const track of list.tracklist) if (track.group) groups[track.group.id] = track.group
         return {
             trackhashes: list.tracklist.map(t => t.trackhash),
             current_index: queue.currentindex,
@@ -97,6 +105,8 @@ export const useConnectStore = defineStore('connect', () => {
             playing: queue.playing,
             position: Number(queue.duration.current) || 0,
             volume: settings.volume, muted: settings.mute, repeat: repeatModes.indexOf(settings.repeat),
+            repeat_indices: list.tracklist.flatMap((track, index) => track.repeat ? [index] : []),
+            groups, track_groups: list.tracklist.map(track => track.group?.id || null), repeat_groups: [...list.repeatGroups],
         }
     }
 
@@ -158,6 +168,13 @@ export const useConnectStore = defineStore('connect', () => {
         return hashes.map(h => byHash.get(h)).filter((t): t is Track => !!t)
     }
 
+    function queueMetadata(tracks: Track[], state: Playback): QueueItem[] {
+        const repeats = new Set(state.repeat_indices || [])
+        return tracks.map((track, index) => ({ ...track,
+            repeat: repeats.has(index), group: state.groups?.[state.track_groups?.[index] || ''],
+        }))
+    }
+
     function mirror(state: Playback, tracks?: Track[]) {
         const queue = useQueue()
         const list = useTracklist()
@@ -170,11 +187,14 @@ export const useConnectStore = defineStore('connect', () => {
             }
             mirroringRemote.value = true
             if (tracks) {
-                list.tracklist = orderedTracks(state.trackhashes, tracks)
+                list.tracklist = queueMetadata(orderedTracks(state.trackhashes, tracks), state)
                 list.from = { name: state.source_label } as typeof list.from
             } else if (state.current_track && !list.tracklist.length) {
                 list.tracklist = [state.current_track]
+            } else if (list.tracklist.length === state.trackhashes.length) {
+                list.tracklist = queueMetadata(list.tracklist, state)
             }
+            list.repeatGroups = [...(state.repeat_groups || [])]
             queue.currentindex = state.current_index
             queue.playing = state.playing
             queue.duration.full = state.current_track?.duration || list.tracklist[queue.currentindex]?.duration || 0
@@ -195,6 +215,14 @@ export const useConnectStore = defineStore('connect', () => {
         remoteState.value = state
         receivedAt.value = now.value = Date.now() / 1000
         ready.value = true
+        if (handoffPending.value && data.handoff_id !== handoffPending.value) {
+            const resume = !data.handoff_id && activeDeviceId.value === me.value.device_id && playingBeforeHandoff
+            handoffPending.value = null
+            if (resume) {
+                local(() => useQueue().playPause())
+                schedulePublish()
+            }
+        }
         if (!isRemoteMode.value || !state) {
             if (mirroringRemote.value) {
                 local(() => { useQueue().playing = false })
@@ -241,7 +269,8 @@ export const useConnectStore = defineStore('connect', () => {
             activeDeviceId.value = me.value.device_id
             mirroringRemote.value = false
             autoplayBlocked.value = false
-            list.tracklist = orderedTracks(state.trackhashes, data.tracks || [])
+            list.tracklist = queueMetadata(orderedTracks(state.trackhashes, data.tracks || []), state)
+            list.repeatGroups = [...(state.repeat_groups || [])]
             list.from = { name: state.source_label } as typeof list.from
             queue.currentindex = Math.min(state.current_index, Math.max(0, list.tracklist.length - 1))
             settings.setVolume(state.volume)
@@ -291,6 +320,10 @@ export const useConnectStore = defineStore('connect', () => {
                 case 'queue_remove_index': list.removeByIndex(Number(payload.index)); break
                 case 'queue_toggle_repeat': list.toggleTrackRepeat(Number(payload.index)); break
                 case 'queue_move': list.moveTrack(payload.from_index, payload.to_index); break
+                case 'queue_group_repeat': list.toggleGroupRepeat(payload.id); break
+                case 'queue_group_shuffle': list.shuffleGroup(payload.id); break
+                case 'queue_group_remove': list.removeGroup(payload.id); break
+                case 'queue_group_move': list.moveGroup(payload.id, payload.slot); break
                 case 'queue_clear': q.clearQueueKeepingCurrent(); break
             }
         })
@@ -302,6 +335,7 @@ export const useConnectStore = defineStore('connect', () => {
         started = true
         events.onStatus(status => {
             connection.value = status
+            if (status !== 'connected') ready.value = false
             if (status !== 'connected' && activeDeviceId.value === me.value.device_id && useQueue().playing) {
                 local(() => {
                     audioSource.pausePlayingSource()
@@ -335,6 +369,9 @@ export const useConnectStore = defineStore('connect', () => {
                 handoffPending.value = data.handoff_id
                 playingBeforeHandoff = useQueue().playing
             }
+            const handoffSnapshot = data.handoff_id ? {
+                ...snapshot(), position: Number(audioSource.playingSource.currentTime) || 0,
+            } : null
             clearTimeout(publishTimer)
             local(() => {
                 audioSource.pausePlayingSource()
@@ -344,20 +381,21 @@ export const useConnectStore = defineStore('connect', () => {
             })
             if (data.handoff_id) {
                 void http.post<Snapshot>('/connect/pause_ack', {
-                    from_device_id: me.value.device_id, handoff_id: data.handoff_id,
+                    from_device_id: me.value.device_id, handoff_id: data.handoff_id, snapshot: handoffSnapshot,
                 }).then(({ data: snapshot }) => receive(snapshot)).catch(() => { /* The handoff will time out. */ })
             }
         })
         events.subscribe('connect:handoff_cancel', (data: { handoff_id: string }) => {
             if (handoffPending.value !== data.handoff_id) return
             handoffPending.value = null
-            if (playingBeforeHandoff && activeDeviceId.value === me.value.device_id) useQueue().play(useQueue().currentindex)
+            if (playingBeforeHandoff && activeDeviceId.value === me.value.device_id) useQueue().playPause()
             schedulePublish()
         })
         const q = useQueue()
         const list = useTracklist()
         const settings = useSettings()
-        watch(() => [q.currentindex, q.playing, list.tracklist.map(t => t.trackhash).join(','),
+        watch(() => [q.currentindex, q.playing, list.tracklist.map(t => `${t.trackhash}:${t.repeat ? 1 : 0}:${t.group?.id || ''}`).join(','),
+            list.repeatGroups.join(','),
             settings.volume, settings.mute, settings.repeat], schedulePublish, { flush: 'sync' })
         setInterval(() => {
             now.value = Date.now() / 1000

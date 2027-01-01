@@ -262,6 +262,8 @@ export default defineStore('tracklist', {
             return start
         },
         toggleGroupRepeat(id: string) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('queue_group_repeat', { id }); return }
             this.repeatGroups = this.repeatGroups.includes(id)
                 ? this.repeatGroups.filter(g => g !== id)
                 : [...this.repeatGroups, id]
@@ -277,6 +279,8 @@ export default defineStore('tracklist', {
         },
         /** Shuffles the tracks of the group among their own places; the song that is playing goes on. */
         shuffleGroup(id: string) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('queue_group_shuffle', { id }); return }
             const queue = useQueue()
             const places = this.groupIndexes(id)
 
@@ -292,6 +296,8 @@ export default defineStore('tracklist', {
         },
         /** Takes every track of the group out, but never the song that is playing: it stays in the queue. */
         removeGroup(id: string) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('queue_group_remove', { id }); return }
             const { currentindex } = useQueue()
 
             // from the last to the first, so the positions that are left do not move
@@ -304,6 +310,8 @@ export default defineStore('tracklist', {
         },
         /** The whole group goes to the slot `slot` (before the track that is there, 0 to the length of the queue). */
         moveGroup(id: string, slot: number) {
+            const connect = useConnectStore()
+            if (connect.isRemoteMode) { void connect.command('queue_group_move', { id, slot }); return }
             const queue = useQueue()
             const places = this.groupIndexes(id)
 

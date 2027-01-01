@@ -13,7 +13,7 @@ class Events {
             }
             if (message.type === 'connection') {
                 const status = message.status === 'connected' ? 'connected'
-                    : message.status === 'disconnected' ? 'disconnected' : 'reconnecting'
+                    : ['disconnected', 'max_reconnect_attempts_reached'].includes(message.status) ? 'disconnected' : 'reconnecting'
                 this.statusCallbacks.forEach(callback => callback(status))
             }
         }
