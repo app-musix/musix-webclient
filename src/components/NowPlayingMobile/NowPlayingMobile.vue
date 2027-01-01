@@ -32,7 +32,12 @@
                 </header>
 
                 <div class="npm-body" :class="`npm-body-${tab}`">
-                    <NowPlayingHome v-if="tab === 'home'" @leave="leaveTo" />
+                    <NowPlayingHome v-if="desktop || tab === 'home'" :has-panel="desktop && tab !== 'home'" @leave="leaveTo">
+                        <div v-if="desktop && tab !== 'home'" class="npm-panel">
+                            <NowPlayingLyrics v-if="tab === 'lyrics'" />
+                            <NowPlayingQueue v-else />
+                        </div>
+                    </NowPlayingHome>
                     <NowPlayingLyrics v-else-if="tab === 'lyrics'" />
                     <NowPlayingQueue v-else />
                 </div>
@@ -45,6 +50,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
 import { RouteLocationRaw, useRoute, useRouter } from 'vue-router'
 
 import useSwipeDown from '@/composables/useSwipeDown'
@@ -76,6 +82,7 @@ const route = useRoute()
 const router = useRouter()
 const queue = useQueue()
 const tracklist = useTracklist()
+const desktop = useMediaQuery('(min-width: 601px)')
 
 const root = ref<HTMLElement | null>(null)
 const closing = ref(false)
@@ -110,7 +117,7 @@ const sourceIcons = {
 
 // the header: the name of the source (album, playlist...) and its icon on the home tab, the name of the song on the others
 const source = computed(() => {
-    if (tab.value !== 'home') return { name: queue.currenttrack?.title ?? '', link: undefined, icon: PlayingSvg }
+    if (!desktop.value && tab.value !== 'home') return { name: queue.currenttrack?.title ?? '', link: undefined, icon: PlayingSvg }
 
     const from = playingFrom(tracklist.from)
     const hasLink = !!tracklist.from.type && tracklist.from.type !== FromOptions.search && !!Object.keys(from.location).length
@@ -336,6 +343,24 @@ const { offset, dragging, reset } = useSwipeDown({
     .npm-body-lyrics,
     .npm-body-queue {
         padding-bottom: var(--nowplaying-tab-padding-bottom);
+    }
+
+    @media (min-width: 601px) {
+        .npm-body {
+            padding-bottom: 0;
+        }
+    }
+
+    @media (min-width: 601px) and (max-height: 520px) {
+        .npm-drawer {
+            top: calc(8px + env(safe-area-inset-top, 0px));
+            padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+        }
+        .npm-handle { top: 8px; }
+        .npm-top { margin-top: 10px; gap: 6px; }
+        .playing-controls { padding-top: 4px; gap: 4px; }
+        .playing-controls .pc-play { width: 36px; height: 36px; }
+        .playing-controls .pc-play svg { width: 22px; height: 22px; }
     }
 }
 
